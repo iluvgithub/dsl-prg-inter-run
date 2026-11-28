@@ -23,7 +23,7 @@
       <cats.effect.version>3.7.1</cats.effect.version>
       <cats.effect.testkit.version>${cats.effect.version}</cats.effect.testkit.version>
 
-      <!-- At​​nos Eff -->
+      <!-- Atnos Eff -->
       <atnos.eff.version>8.1.0</atnos.eff.version>
 
       <!-- H2 Database -->
