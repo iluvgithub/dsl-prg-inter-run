@@ -9,7 +9,7 @@ class StateTest extends FunSuite:
   test("modify"):
     // arrange
     val nextInt: State[Int, Int] =
-      State(s      => (s + 1, s * 2))
+      State(s => (s + 1, s * 2))
 
     def seq: State[Int, Int] =
       for {
