@@ -54,7 +54,7 @@ object Free:
         },
       )
 
-  def freeMonad[F[_]] = summon[Monad[[X] =>> Free[F, X]]]
+  def freeMonad[F[_]]: given_Monad_Free[F] = summon[Monad[[X] =>> Free[F, X]]]
 
 object Trampoline:
 
