@@ -1,206 +1,212 @@
-
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
-  <modelVersion>4.0.0</modelVersion>
+    <modelVersion>4.0.0</modelVersion>
 
-  <groupId>demo</groupId>
-  <artifactId>fr-domain</artifactId>
-  <version>1.0.0-SNAPSHOT</version>
-  <packaging>jar</packaging>
+    <groupId>demo</groupId>
+    <artifactId>fr-domain</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
 
-  <properties>
-    <!-- General -->
-    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <maven.compiler.release>25</maven.compiler.release>
+    <properties>  <!-- General -->
+      <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+      <maven.compiler.release>25</maven.compiler.release>
 
-    <!-- Scala -->
-    <scala.version>3.3.6</scala.version>
-    <scala.binary.version>3</scala.binary.version>
+      <!-- Scala -->
+      <scala.version>3.3.8</scala.version>
+      <scala.binary.version>3</scala.binary.version>
 
-    <!-- Typelevel -->
-    <cats.version>2.10.0</cats.version>
-    <cats.effect.version>3.7.1</cats.effect.version>
-    <cats.effect.testkit.version>${cats.effect.version}</cats.effect.testkit.version>
+      <!-- Typelevel -->
+      <cats.version>2.13.0</cats.version>
+      <cats.effect.version>3.7.1</cats.effect.version>
+      <cats.effect.testkit.version>${cats.effect.version}</cats.effect.testkit.version>
 
-    <!-- At​​nos Eff -->
-    <atnos.eff.version>8.1.0</atnos.eff.version>
+      <!-- At​​nos Eff -->
+      <atnos.eff.version>8.1.0</atnos.eff.version>
 
-    <!-- H2 Database -->
-    <h2.version>2.5.252</h2.version>
+      <!-- H2 Database -->
+      <h2.version>2.5.252</h2.version>
 
-    <!-- Testing -->
-    <munit.version>1.0.4</munit.version>
-    <scalatest.version>3.2.19</scalatest.version>
+      <!-- Testing -->
+      <munit.version>1.3.6</munit.version>
+      <munit.cats.effect.version>2.2.1</munit.cats.effect.version>
+      <scalatest.version>3.2.19</scalatest.version>
 
-    <!-- Maven plugins -->
-    <scala.maven.plugin.version>4.8.1</scala.maven.plugin.version>
-    <maven.compiler.plugin.version>3.13.0</maven.compiler.plugin.version>
-    <exec.maven.plugin.version>3.1.1</exec.maven.plugin.version>
-    <spotless.maven.plugin.version>2.44.3</spotless.maven.plugin.version>
-  </properties>
+      <!-- Maven plugins -->
+      <scala.maven.plugin.version>4.8.1</scala.maven.plugin.version>
+      <maven.compiler.plugin.version>3.13.0</maven.compiler.plugin.version>
+      <exec.maven.plugin.version>3.1.1</exec.maven.plugin.version>
+      <spotless.maven.plugin.version>2.44.3</spotless.maven.plugin.version>
+    </properties>
 
-  <dependencies>
+    <dependencies>
 
-    <!-- Scala -->
-    <dependency>
-      <groupId>org.scala-lang</groupId>
-      <artifactId>scala3-library_3</artifactId>
-      <version>${scala.version}</version>
-    </dependency>
+        <!-- Scala -->
+        <dependency>
+            <groupId>org.scala-lang</groupId>
+            <artifactId>scala3-library_3</artifactId>
+            <version>${scala.version}</version>
+        </dependency>
 
-    <!-- Typelevel -->
-    <dependency>
-      <groupId>org.typelevel</groupId>
-      <artifactId>cats-effect_3</artifactId>
-      <version>${cats.effect.version}</version>
-    </dependency>
+        <!-- Typelevel -->
+        <dependency>
+            <groupId>org.typelevel</groupId>
+            <artifactId>cats-effect_3</artifactId>
+            <version>${cats.effect.version}</version>
+        </dependency>
 
-    <dependency>
-      <groupId>org.typelevel</groupId>
-      <artifactId>cats-free_${scala.binary.version}</artifactId>
-      <version>${cats.version}</version>
-    </dependency>
+        <dependency>
+            <groupId>org.typelevel</groupId>
+            <artifactId>cats-free_${scala.binary.version}</artifactId>
+            <version>${cats.version}</version>
+        </dependency>
 
-    <!-- At​​nos Eff -->
-    <dependency>
-      <groupId>org.atnos</groupId>
-      <artifactId>eff_3</artifactId>
-      <version>${atnos.eff.version}</version>
-    </dependency>
+        <!-- At​​nos Eff -->
+        <dependency>
+            <groupId>org.atnos</groupId>
+            <artifactId>eff_3</artifactId>
+            <version>${atnos.eff.version}</version>
+        </dependency>
 
-    <dependency>
-      <groupId>org.atnos</groupId>
-      <artifactId>eff-core_3</artifactId>
-      <version>${atnos.eff.version}</version>
-    </dependency>
+        <dependency>
+            <groupId>org.atnos</groupId>
+            <artifactId>eff-core_3</artifactId>
+            <version>${atnos.eff.version}</version>
+        </dependency>
 
-    <dependency>
-      <groupId>org.atnos</groupId>
-      <artifactId>eff-future_3</artifactId>
-      <version>${atnos.eff.version}</version>
-    </dependency>
+        <dependency>
+            <groupId>org.atnos</groupId>
+            <artifactId>eff-future_3</artifactId>
+            <version>${atnos.eff.version}</version>
+        </dependency>
 
-    <dependency>
-      <groupId>org.atnos</groupId>
-      <artifactId>eff-reader_3</artifactId>
-      <version>${atnos.eff.version}</version>
-    </dependency>
+        <dependency>
+            <groupId>org.atnos</groupId>
+            <artifactId>eff-reader_3</artifactId>
+            <version>${atnos.eff.version}</version>
+        </dependency>
 
-    <dependency>
-      <groupId>org.atnos</groupId>
-      <artifactId>eff-writer_3</artifactId>
-      <version>${atnos.eff.version}</version>
-    </dependency>
+        <dependency>
+            <groupId>org.atnos</groupId>
+            <artifactId>eff-writer_3</artifactId>
+            <version>${atnos.eff.version}</version>
+        </dependency>
 
-    <!-- H2 Database -->
-    <dependency>
-      <groupId>com.h2database</groupId>
-      <artifactId>h2</artifactId>
-      <version>${h2.version}</version>
-    </dependency>
+        <!-- H2 Database -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <version>${h2.version}</version>
+        </dependency>
 
-    <!-- MUnit -->
-    <dependency>
-      <groupId>org.scalameta</groupId>
-      <artifactId>munit_3</artifactId>
-      <version>${munit.version}</version>
-      <scope>test</scope>
-    </dependency>
+        <!-- MUnit -->
+        <dependency>
+            <groupId>org.scalameta</groupId>
+            <artifactId>munit_3</artifactId>
+            <version>${munit.version}</version>
+            <scope>test</scope>
+        </dependency>
 
-    <!-- ScalaTest -->
-    <dependency>
-      <groupId>org.scalatest</groupId>
-      <artifactId>scalatest_3</artifactId>
-      <version>${scalatest.version}</version>
-      <scope>test</scope>
-    </dependency>
+        <!-- ScalaTest -->
+        <dependency>
+            <groupId>org.scalatest</groupId>
+            <artifactId>scalatest_3</artifactId>
+            <version>${scalatest.version}</version>
+            <scope>test</scope>
+        </dependency>
 
-    <!-- Cats Effect Testkit -->
-    <dependency>
-      <groupId>org.typelevel</groupId>
-      <artifactId>cats-effect-testkit_3</artifactId>
-      <version>${cats.effect.testkit.version}</version>
-      <scope>test</scope>
-    </dependency>
+        <!-- Cats Effect Testkit -->
+        <dependency>
+            <groupId>org.typelevel</groupId>
+            <artifactId>cats-effect-testkit_3</artifactId>
+            <version>${cats.effect.testkit.version}</version>
+            <scope>test</scope>
+        </dependency>
 
-  </dependencies>
+        <dependency>
+            <groupId>org.typelevel</groupId>
+            <artifactId>munit-cats-effect_3</artifactId>
+            <version>${munit.cats.effect.version}</version>
+            <scope>test</scope>
+        </dependency>
 
-  <build>
-    <sourceDirectory>src/main/scala</sourceDirectory>
+    </dependencies>
 
-    <plugins>
+    <build>
+        <sourceDirectory>src/main/scala</sourceDirectory>
 
-      <!-- Scala Maven Plugin -->
-      <plugin>
-        <groupId>net.alchim31.maven</groupId>
-        <artifactId>scala-maven-plugin</artifactId>
-        <version>${scala.maven.plugin.version}</version>
-        <executions>
-          <execution>
-            <goals>
-              <goal>compile</goal>
-              <goal>testCompile</goal>
-            </goals>
-          </execution>
-        </executions>
-        <configuration>
-          <scalaVersion>${scala.version}</scalaVersion>
-          <args>
-            <arg>-deprecation</arg>
-            <arg>-feature</arg>
-            <arg>-Ykind-projector</arg>
-          </args>
-        </configuration>
-      </plugin>
+        <plugins>
 
-      <!-- Exec Maven Plugin -->
-      <plugin>
-        <groupId>org.codehaus.mojo</groupId>
-        <artifactId>exec-maven-plugin</artifactId>
-        <version>${exec.maven.plugin.version}</version>
-        <configuration>
-          <mainClass>runDemo</mainClass>
-        </configuration>
-      </plugin>
+            <!-- Scala Maven Plugin -->
+            <plugin>
+                <groupId>net.alchim31.maven</groupId>
+                <artifactId>scala-maven-plugin</artifactId>
+                <version>${scala.maven.plugin.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>compile</goal>
+                            <goal>testCompile</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <scalaVersion>${scala.version}</scalaVersion>
+                    <args>
+                        <arg>-deprecation</arg>
+                        <arg>-feature</arg>
+                        <arg>-Ykind-projector</arg>
+                    </args>
+                </configuration>
+            </plugin>
 
-      <!-- Spotless -->
-      <plugin>
-        <groupId>com.diffplug.spotless</groupId>
-        <artifactId>spotless-maven-plugin</artifactId>
-        <version>${spotless.maven.plugin.version}</version>
-        <configuration>
-          <scala>
-            <scalafmt>
-              <version>3.8.3</version>
-              <file>${project.basedir}/.scalafmt.conf</file>
-            </scalafmt>
-          </scala>
-        </configuration>
-        <executions>
-          <execution>
-            <id>spotless-check</id>
-            <phase>validate</phase>
-            <goals>
-              <goal>apply</goal>
-            </goals>
-          </execution>
-        </executions>
-      </plugin>
+            <!-- Exec Maven Plugin -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>${exec.maven.plugin.version}</version>
+                <configuration>
+                    <mainClass>runDemo</mainClass>
+                </configuration>
+            </plugin>
 
-      <!-- Java Compiler -->
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-compiler-plugin</artifactId>
-        <version>${maven.compiler.plugin.version}</version>
-        <configuration>
-          <release>${maven.compiler.release}</release>
-        </configuration>
-      </plugin>
+            <!-- Spotless -->
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>${spotless.maven.plugin.version}</version>
+                <configuration>
+                    <scala>
+                        <scalafmt>
+                            <version>3.8.3</version>
+                            <file>${project.basedir}/.scalafmt.conf</file>
+                        </scalafmt>
+                    </scala>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>spotless-check</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>apply</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
 
-    </plugins>
-  </build>
+            <!-- Java Compiler -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven.compiler.plugin.version}</version>
+                <configuration>
+                    <release>${maven.compiler.release}</release>
+                </configuration>
+            </plugin>
+
+        </plugins>
+    </build>
 
 </project>
