@@ -26,7 +26,7 @@
     <atnos.eff.version>8.1.0</atnos.eff.version>
 
     <!-- H2 Database -->
-    <h2.version>2.2.224</h2.version>
+    <h2.version>2.5.252</h2.version>
 
     <!-- ScalaMeta -->
     <munit.version>1.0.4</munit.version>
