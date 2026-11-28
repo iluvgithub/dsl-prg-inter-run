@@ -1,6 +1,6 @@
 package kyseliov.free
 
-import cats.{Functor, Monad, Monoid}
+import cats.{ Functor, Monad, Monoid }
 
 import scala.annotation.tailrec
 
@@ -28,13 +28,13 @@ object Free:
 
   @tailrec
   def out[F[_], A](fa: Free[F, A])(using F: Functor[F]): Either[F[Free[F, A]], A] = fa match {
-    case Pure(a) => Right(a)
+    case Pure(a)   => Right(a)
     case Impure(k) => Left(k)
     case FlatMap(fx, g) => fx match {
-      case Pure(x) => out(g(x))
-      case Impure(fkx) => Left(F.map(fkx)(kx => FlatMap(kx, g)))
-      case FlatMap(fy, h) => out(FlatMap(fy, kleisliCompose(h, g)))
-    }
+        case Pure(x)        => out(g(x))
+        case Impure(fkx)    => Left(F.map(fkx)(kx => FlatMap(kx, g)))
+        case FlatMap(fy, h) => out(FlatMap(fy, kleisliCompose(h, g)))
+      }
   }
 
   given [F[_]]: Monad[[X] =>> Free[F, X]] with
@@ -46,14 +46,15 @@ object Free:
       FlatMap(fa, g)
 
     def tailRecM[A, B](a: A)(f: A => Free[F, Either[A, B]]): Free[F, B] =
-      FlatMap(f(a), {
-        case Left(next) => tailRecM(next)(f)
-        case Right(b) => Free.pure(b)
-      })
-
+      FlatMap(
+        f(a),
+        {
+          case Left(next) => tailRecM(next)(f)
+          case Right(b)   => Free.pure(b)
+        },
+      )
 
   def freeMonad[F[_]] = summon[Monad[[X] =>> Free[F, X]]]
-
 
 object Trampoline:
 
@@ -69,10 +70,9 @@ object Trampoline:
 
   @tailrec
   def run[A](ba: Bounce[A]): A = Free.out(ba) match {
-    case Right(a) => a
+    case Right(a)  => a
     case Left(ffr) => run(ffr())
   }
-
 
 object StateSyntax:
 
@@ -88,7 +88,6 @@ object StateSyntax:
 
   def getState[S]: FreeState[S, S] = Free.impure(St.Get(pureState))
 
-
   given [S]: Functor[[X] =>> St[S, X]] with
 
     def map[A, B](fa: St[S, A])(f: A => B): St[S, B] =
@@ -102,9 +101,9 @@ object StateSyntax:
   @tailrec
   def runState[S, A](s: S, fr: FreeState[S, A]): (A, S) =
     Free.out(fr) match {
-      case Left(St.Get(f)) => runState(s, f(s))
+      case Left(St.Get(f))      => runState(s, f(s))
       case Left(St.Put(s0, fa)) => runState(s0, fa)
-      case Right(a) => (a, s)
+      case Right(a)             => (a, s)
     }
 
   def zipIndex[A](as: List[A]): List[(Int, A)] =
@@ -112,12 +111,11 @@ object StateSyntax:
     val st: FreeState[Int, List[(Int, A)]] = as.foldLeft(z0)((acc, a) =>
       for {
         xs <- acc
-        n <- getState
-        _ <- putState(n + 1)
-      } yield (n, a) :: xs
+        n  <- getState
+        _  <- putState(n + 1)
+      } yield (n, a) :: xs,
     )
     runState(0, st)._1.reverse
-
 
 object ReaderWriterSyntax:
 
@@ -135,7 +133,6 @@ object ReaderWriterSyntax:
         case RW.Put(s, a) =>
           RW.Put(s, f(a))
 
-
   type IT[I, O, A] = Free[[X] =>> RW[I, O, X], A]
 
   def pureIT[I, O, A](a: A): IT[I, O, A] = Free.pure(a)
@@ -147,8 +144,8 @@ object ReaderWriterSyntax:
   def runIt[I, O, A](i: I, it: IT[I, O, A])(using MON: Monoid[O]): (A, O) =
     @tailrec
     def loop(acc: O, it: IT[I, O, A]): (A, O) = Free.out(it) match {
-      case Right(a) => (a, acc)
-      case Left(RW.Get(f)) => loop(acc, f(i))
+      case Right(a)           => (a, acc)
+      case Left(RW.Get(f))    => loop(acc, f(i))
       case Left(RW.Put(o, a)) => loop(MON.combine(acc, o), a)
     }
 

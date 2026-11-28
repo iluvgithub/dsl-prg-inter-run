@@ -3,7 +3,7 @@ package example.taglessfinal.runner
 import example.taglessfinal.interpreter.Interpreters.Tx
 
 import java.sql.Connection
-import scala.util.{Failure, Success, Try}
+import scala.util.{ Failure, Success, Try }
 
 // =============================================================================
 // 4. RUNNERS
@@ -15,7 +15,6 @@ import scala.util.{Failure, Success, Try}
 object Runner:
 
   extension [A](program: Tx[A])
-
     def runTransactionally(open: () => Connection): Try[A] =
       Try(open()).flatMap: conn =>
         val result: Try[A] =

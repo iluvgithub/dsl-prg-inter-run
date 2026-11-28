@@ -1,5 +1,5 @@
 package example.taglessfinal.domain
- 
+
 final case class Account(no: String, balance: BigDecimal)
 
 // =============================================================================

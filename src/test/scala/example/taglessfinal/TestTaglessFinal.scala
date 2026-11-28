@@ -1,19 +1,18 @@
 package example.taglessfinal
- 
 
 //> using test.dep org.scalatest::scalatest:3.2.18
 
 import cats.Monad
 import example.taglessfinal.domain.Account
-import example.taglessfinal.interpreter.Interpreters.{InMemoryAccounts, JdbcAccounts, Tx}
+import example.taglessfinal.interpreter.Interpreters.{ InMemoryAccounts, JdbcAccounts, Tx }
 import example.taglessfinal.program.Program
 import example.taglessfinal.runner.Runner.runTransactionally
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 
-import java.sql.{Connection, DriverManager}
+import java.sql.{ Connection, DriverManager }
 import java.util.UUID
-import scala.util.{Success, Try, Using}
+import scala.util.{ Success, Try, Using }
 
 class TestTaglessFinal extends AnyFunSuite with Matchers:
 
@@ -57,7 +56,7 @@ class TestTaglessFinal extends AnyFunSuite with Matchers:
   // JDBC interpreter (F = Tx), against a fresh H2 in-memory database per test
   // ---------------------------------------------------------------------------
   private final class Db:
-    private val url = s"jdbc:h2:mem:${UUID.randomUUID()};DB_CLOSE_DELAY=-1"
+    private val url            = s"jdbc:h2:mem:${UUID.randomUUID()};DB_CLOSE_DELAY=-1"
     val open: () => Connection = () => DriverManager.getConnection(url)
 
     Using.resource(open()): c =>

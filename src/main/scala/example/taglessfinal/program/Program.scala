@@ -2,7 +2,7 @@ package example.taglessfinal.program
 
 import cats.Monad
 import cats.syntax.all.*
-import example.taglessfinal.domain.{Account, AccountAlg}
+import example.taglessfinal.domain.{ Account, AccountAlg }
 
 // =============================================================================
 // 2. PROGRAM
@@ -13,11 +13,9 @@ import example.taglessfinal.domain.{Account, AccountAlg}
 // =============================================================================
 object Program:
 
-  def transfer[F[_] : Monad](from: String,
-                             to: String,
-                             amt: BigDecimal)
-                            (using accounts: AccountAlg[F]
-                            ): F[(Account, Account)] =
+  def transfer[F[_]: Monad](from: String, to: String, amt: BigDecimal)(using
+    accounts: AccountAlg[F],
+  ): F[(Account, Account)] =
     for
       f <- accounts.debit(from, amt)
       t <- accounts.credit(to, amt)

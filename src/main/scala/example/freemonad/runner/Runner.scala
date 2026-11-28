@@ -1,9 +1,9 @@
 package example.freemonad.runner
 
-import example.freemonad.interpreter.Interpreters.{InMemoryInterpreter, JdbcInterpreter}
+import example.freemonad.interpreter.Interpreters.{ InMemoryInterpreter, JdbcInterpreter }
 
 import java.sql.Connection
-import scala.util.{Failure, Success, Try}
+import scala.util.{ Failure, Success, Try }
 
 // =============================================================================
 // 4. RUNNERS

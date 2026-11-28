@@ -14,12 +14,12 @@ package example.taglessfinal
 
 import cats.Monad
 import example.taglessfinal.domain.AccountAlg
-import example.taglessfinal.interpreter.Interpreters.{InMemoryAccounts, JdbcAccounts, Tx}
+import example.taglessfinal.interpreter.Interpreters.{ InMemoryAccounts, JdbcAccounts, Tx }
 import example.taglessfinal.program.Program
 import example.taglessfinal.runner.Runner.runTransactionally
 
 import java.sql.DriverManager
-import scala.util.{Try, Using}
+import scala.util.{ Try, Using }
 
 object Main:
   @main def runDemo(): Unit =
@@ -40,7 +40,7 @@ object Main:
 
   private def runDemoJdbc(): Unit =
     // ---- JDBC (H2 in-memory database): F = Tx ----
-    val url = "jdbc:h2:mem:demo;DB_CLOSE_DELAY=-1"
+    val url  = "jdbc:h2:mem:demo;DB_CLOSE_DELAY=-1"
     val open = () => DriverManager.getConnection(url)
 
     Using.resource(open()): c =>
@@ -57,10 +57,9 @@ object Main:
             .map(r => r.getString("no") -> BigDecimal(r.getBigDecimal("balance")))
             .toMap
 
-
     given AccountAlg[Tx] = JdbcAccounts
-    val ok = Program.transfer[Tx]("a-1", "a-2", 100)
-    val broken = Program.transfer[Tx]("a-1", "missing", 100)
+    val ok               = Program.transfer[Tx]("a-1", "a-2", 100)
+    val broken           = Program.transfer[Tx]("a-1", "missing", 100)
 
     println(s"jdbc ok          : ${ok.runTransactionally(open)}")
     println(s"jdbc state       : ${balances()}")

@@ -40,7 +40,6 @@ class TestFree extends FunSuite:
     // assert
     out shouldBe 1L * n * (n + 1) / 2
 
-
   test("simple zip with state"):
     // arrange
     val n = 100000
@@ -59,17 +58,16 @@ class TestFree extends FunSuite:
       override def combine(x: Long, y: Long): Long = x + y
 
     def sum(i: Int): Long =
-      val it0: IT[Long, Long, Long] = Iterator.range(0, i).foldLeft(ReaderWriterSyntax.getIT[Long, Long])(
-        (acc, i) =>
+      val it0: IT[Long, Long, Long] =
+        Iterator.range(0, i).foldLeft(ReaderWriterSyntax.getIT[Long, Long])((acc, i) =>
           for {
             y <- acc
             _ = ReaderWriterSyntax.pureIT(y + i)
-          } yield y + i
-      )
+          } yield y + i,
+        )
       ReaderWriterSyntax.runIt(0L, it0)._1
     val n = 50000
     // act
     val out = sum(n)
     // assert
     out shouldBe 1L * n * (n - 1) / 2
-

@@ -1,6 +1,6 @@
 package alacarte.claude.util
 
-trait Monad[M[_]] :
+trait Monad[M[_]]:
 
   def pure[A](a: A): M[A]
 
@@ -10,10 +10,9 @@ trait Monad[M[_]] :
 
   def tailRecM[A, B](a: A)(f: A => M[Either[A, B]]): M[B]
 
-
 object MonadSyntax:
   type Id[X] = X
-  
+
   given Monad[Id] with
 
     def pure[A](a: A): Id[A] = a
@@ -22,6 +21,6 @@ object MonadSyntax:
 
     def tailRecM[A, B](a: A)(f: A => Id[Either[A, B]]): Id[B] =
       f(a) match {
-        case Left(a0) => tailRecM[A,B](a0)(f)
+        case Left(a0) => tailRecM[A, B](a0)(f)
         case Right(b) => b
       }

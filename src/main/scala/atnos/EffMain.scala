@@ -16,12 +16,12 @@ package atnos
 //> using dep org.typelevel::cats-effect:3.5.7
 
 import cats.MonadError
-import cats.data.{Reader, Writer}
-import cats.effect.{IO, IOApp}
+import cats.data.{ Reader, Writer }
+import cats.effect.{ IO, IOApp }
 import org.atnos.eff.*
-import org.atnos.eff.either.{catchLeft, fromEither, left, runEither}
-import org.atnos.eff.reader.{ask, runReader}
-import org.atnos.eff.writer.{runWriter, tell}
+import org.atnos.eff.either.{ catchLeft, fromEither, left, runEither }
+import org.atnos.eff.reader.{ ask, runReader }
+import org.atnos.eff.writer.{ runWriter, tell }
 
 import scala.util.chaining.*
 
@@ -35,17 +35,17 @@ enum AppError:
   case BudgetExceeded(requested: Double, max: Double)
 
 type ReaderConfig[A] = Reader[AppConfig, A]
-type WriterLog[A] = Writer[String, A]
-type EitherError[A] = Either[AppError, A]
+type WriterLog[A]    = Writer[String, A]
+type EitherError[A]  = Either[AppError, A]
 
 // Parametric row constraints (corresponding to `Member` in more.pdf):
 // - `|=` (`MemberIn`) permits injecting/sending an effect into row R.
 // - `Member` additionally permits inspecting/handling the effect in R (e.g. catchLeft).
 type _config[R] = ReaderConfig |= R
-type _log[R] = WriterLog |= R
-type _errIn[R] = EitherError |= R
-type _err[R] = Member[EitherError, R]
-type _io[R] = IO |= R
+type _log[R]    = WriterLog |= R
+type _errIn[R]  = EitherError |= R
+type _err[R]    = Member[EitherError, R]
+type _io[R]     = IO |= R
 
 def fromIO[R: _io, A](io: IO[A]): Eff[R, A] =
   Eff.send[IO, R, A](io)
@@ -54,10 +54,11 @@ def fromIO[R: _io, A](io: IO[A]): Eff[R, A] =
 // 2. Bridging cats.MonadError to an Eff row containing EitherError
 // ---------------------------------------------------------------------------
 object EffInstances:
-  given effMonadError[R, E](using Member[[A] =>> Either[E, A], R]): MonadError[[A] =>> Eff[R, A], E] with
+  given effMonadError[R, E](using Member[[A] =>> Either[E, A], R]): MonadError[[A] =>> Eff[R, A], E]
+  with
     private val M = Eff.EffMonad[R]
 
-    export M.{pure, flatMap, tailRecM}
+    export M.{ flatMap, pure, tailRecM }
 
     def raiseError[A](e: E): Eff[R, A] = left[R, E, A](e)
 
@@ -68,14 +69,14 @@ object EffInstances:
 // ---------------------------------------------------------------------------
 
 /** Uses ONLY Reader + Writer. Unaware of IO or Errors. */
-def readBudgetLimit[R: _config : _log]: Eff[R, Double] =
+def readBudgetLimit[R: _config: _log]: Eff[R, Double] =
   for
     cfg <- ask[R, AppConfig]
     _ <- tell[R, String](s"[Reader] Loaded config for ${cfg.currency}, maxBudget=${cfg.maxBudget}")
   yield cfg.maxBudget
 
 /** Uses ONLY Cats Effect IO + Writer + EitherError injection. */
-def fetchExchangeRate[R: _io : _log : _errIn](currency: String): Eff[R, Double] =
+def fetchExchangeRate[R: _io: _log: _errIn](currency: String): Eff[R, Double] =
   for
     _ <- tell[R, String](s"[IO] Fetching FX rate for $currency...")
     raw <- fromIO(IO {
@@ -83,25 +84,27 @@ def fetchExchangeRate[R: _io : _log : _errIn](currency: String): Eff[R, Double] 
       else Right(1.12)
     })
     rate <- fromEither[R, AppError, Double](raw)
-    _ <- tell[R, String](s"[IO] Received rate=$rate")
+    _    <- tell[R, String](s"[IO] Received rate=$rate")
   yield rate
 
 /** Generic tagless-final validation using cats.MonadError[F, AppError]. */
-def validateAmount[F[_]](amount: Double, max: Double)(using ME: MonadError[F, AppError]): F[Double] =
+def validateAmount[F[_]](amount: Double, max: Double)(using
+  ME: MonadError[F, AppError],
+): F[Double] =
   if amount <= max then ME.pure(amount)
   else ME.raiseError(AppError.BudgetExceeded(amount, max))
 
 // ---------------------------------------------------------------------------
 // 4. Cumulating & composing all effects over a parametric row R
 // ---------------------------------------------------------------------------
-def quoteWorkflow[R: _config : _log : _err : _io](
-                                                   requestedUnits: Double
-                                                 ): Eff[R, Double] =
+def quoteWorkflow[R: _config: _log: _err: _io](
+  requestedUnits: Double,
+): Eff[R, Double] =
   import EffInstances.given
 
   for
     maxBudget <- readBudgetLimit[R]
-    currency <- ask[R, AppConfig].map(_.currency)
+    currency  <- ask[R, AppConfig].map(_.currency)
 
     // Scoped error handling (`handle_relay` in more.pdf):
     // Explicit `(err: AppError)` fixes E = AppError for MemberInOut resolution.
@@ -110,7 +113,7 @@ def quoteWorkflow[R: _config : _log : _err : _io](
         case AppError.NetworkFailure(reason) =>
           for
             fallback <- ask[R, AppConfig].map(_.fallbackRate)
-            _ <- tell[R, String](s"[Recover] '$reason' -> using fallbackRate=$fallback")
+            _        <- tell[R, String](s"[Recover] '$reason' -> using fallbackRate=$fallback")
           yield fallback
         case other =>
           left[R, AppError, Double](other)
@@ -120,7 +123,7 @@ def quoteWorkflow[R: _config : _log : _err : _io](
 
     // Instantiate MonadError[F, AppError] with F = [A] =>> Eff[R, A]
     approved <- validateAmount[[A] =>> Eff[R, A]](total, maxBudget)
-    _ <- tell[R, String](s"[Done] Approved quote: $approved")
+    _        <- tell[R, String](s"[Done] Approved quote: $approved")
   yield approved
 
 // ---------------------------------------------------------------------------
@@ -129,23 +132,21 @@ def quoteWorkflow[R: _config : _log : _err : _io](
 type AppStack = Fx.fx4[ReaderConfig, WriterLog, EitherError, IO]
 
 object RunExtensibleEffects extends IOApp.Simple:
-  val okConfig = AppConfig(currency = "BAD", maxBudget = 100.0, fallbackRate = 1.05)
+  val okConfig      = AppConfig(currency = "BAD", maxBudget = 100.0, fallbackRate = 1.05)
   val failingConfig = AppConfig(currency = "EUR", maxBudget = 50.0, fallbackRate = 1.05)
 
-  val recoveredProgram:  Eff[AppStack, Double] = quoteWorkflow[AppStack](requestedUnits = 80.0)
-  val failingProgram:    Eff[AppStack, Double] = quoteWorkflow[AppStack](requestedUnits = 100.0)
+  val recoveredProgram: Eff[AppStack, Double] = quoteWorkflow[AppStack](requestedUnits = 80.0)
+  val failingProgram: Eff[AppStack, Double]   = quoteWorkflow[AppStack](requestedUnits = 100.0)
 
-  val t1: Eff[AppStack, Double] = recoveredProgram
-  val t2: Eff[Fx3[WriterLog, EitherError, IO], Double] = t1.pipe(runReader(okConfig))
-  val t3: Eff[Fx2[WriterLog, IO], Either[AppError, Double]] = t2.pipe(runEither)
+  val t1: Eff[AppStack, Double]                                  = recoveredProgram
+  val t2: Eff[Fx3[WriterLog, EitherError, IO], Double]           = t1.pipe(runReader(okConfig))
+  val t3: Eff[Fx2[WriterLog, IO], Either[AppError, Double]]      = t2.pipe(runEither)
   val t4: Eff[Fx1[IO], (Either[AppError, Double], List[String])] = t3.pipe(runWriter)
-  val q1: IO[(Either[AppError, Double], List[String])] = Eff.detach(t4)
+  val q1: IO[(Either[AppError, Double], List[String])]           = Eff.detach(t4)
 
   /**
-   *
-   * def runEither[R, U, E, A](effect: Eff[R, A])(using Member.Aux[Either[E, *], R, U]):
-   * Eff[U, Either[E, A]] =
-   * interpretEither(effect)(cats.instances.either.catsStdInstancesForEither[E])
+   * def runEither[R, U, E, A](effect: Eff[R, A])(using Member.Aux[Either[E, *], R, U]): Eff[U,
+   * Either[E, A]] = interpretEither(effect)(cats.instances.either.catsStdInstancesForEither[E])
    */
   // Case 1: NetworkFailure is caught mid-flight via catchLeft; validation passes.
   val res1: IO[(Either[AppError, Double], List[String])] =
@@ -153,7 +154,7 @@ object RunExtensibleEffects extends IOApp.Simple:
       recoveredProgram
         .pipe(runReader(okConfig))
         .pipe(runEither)
-        .pipe(runWriter)
+        .pipe(runWriter),
     )
 
   // Case 2a: runEither BEFORE runWriter -> logs written prior to failure are PRESERVED.
@@ -162,7 +163,7 @@ object RunExtensibleEffects extends IOApp.Simple:
       failingProgram
         .pipe(runReader(failingConfig))
         .pipe(runEither)
-        .pipe(runWriter)
+        .pipe(runWriter),
     )
 
   // Case 2b: runWriter BEFORE runEither -> failure short-circuits Writer, logs are DISCARDED.
@@ -171,15 +172,15 @@ object RunExtensibleEffects extends IOApp.Simple:
       failingProgram
         .pipe(runReader(failingConfig))
         .pipe(runWriter)
-        .pipe(runEither)
+        .pipe(runEither),
     )
 
   def run: IO[Unit] =
     for
       r1 <- res1
-      _ <- IO.println(s"Case 1 (recovered): $r1")
+      _  <- IO.println(s"Case 1 (recovered): $r1")
       r2 <- keepLogsOnFailure
-      _ <- IO.println(s"Case 2a (Either inside Writer - logs kept): $r2")
+      _  <- IO.println(s"Case 2a (Either inside Writer - logs kept): $r2")
       r3 <- discardLogsOnFailure
-      _ <- IO.println(s"Case 2b (Writer inside Either - logs discarded): $r3")
+      _  <- IO.println(s"Case 2b (Writer inside Either - logs discarded): $r3")
     yield ()

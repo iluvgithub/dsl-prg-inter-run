@@ -1,11 +1,11 @@
 package example.taglessfinal.interpreter
 
 import cats.data.Kleisli
-import example.taglessfinal.domain.{Account, AccountAlg}
+import example.taglessfinal.domain.{ Account, AccountAlg }
 
 import java.sql.Connection
 import scala.collection.mutable
-import scala.util.{Failure, Success, Try, Using}
+import scala.util.{ Failure, Success, Try, Using }
 
 // =============================================================================
 // 3. INTERPRETERS
@@ -17,7 +17,7 @@ object Interpreters:
   // ---- 3a. In-memory instance (F = Try) ------------------------------------
   //  Handy for tests. Note: no rollback, each operation is applied immediately.
   final class InMemoryAccounts(initial: Map[String, BigDecimal])
-    extends AccountAlg[Try]:
+      extends AccountAlg[Try]:
 
     private val store = mutable.Map.from(initial)
 

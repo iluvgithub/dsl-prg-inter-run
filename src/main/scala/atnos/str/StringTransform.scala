@@ -1,12 +1,12 @@
 package atnos.str
 
-import cats.effect.{IO, IOApp, Resource}
+import cats.effect.{ IO, IOApp, Resource }
 import cats.syntax.all.*
-import cats.{Applicative, Id, Monad}
-import com.sun.net.httpserver.{HttpExchange, HttpServer}
+import cats.{ Applicative, Id, Monad }
+import com.sun.net.httpserver.{ HttpExchange, HttpServer }
 
-import java.net.http.{HttpClient, HttpRequest, HttpResponse}
-import java.net.{InetSocketAddress, URI}
+import java.net.http.{ HttpClient, HttpRequest, HttpResponse }
+import java.net.{ InetSocketAddress, URI }
 
 object StringTransform extends IOApp.Simple:
 
@@ -27,7 +27,7 @@ object StringTransform extends IOApp.Simple:
     // -------------------------------------------------------------------------
     // 2a. Direct interpreter: pure computation, works in any Applicative
     // -------------------------------------------------------------------------
-    def direct[F[_] : Applicative]: StringOps[F] = new StringOps[F]:
+    def direct[F[_]: Applicative]: StringOps[F] = new StringOps[F]:
       def toUpper(s: String): F[String] = s.toUpperCase.pure[F]
 
       def toLower(s: String): F[String] = s.toLowerCase.pure[F]
@@ -48,7 +48,7 @@ object StringTransform extends IOApp.Simple:
           .POST(HttpRequest.BodyPublishers.ofString(body))
           .build()
         IO.fromCompletableFuture(
-          IO(client.sendAsync(request, HttpResponse.BodyHandlers.ofString()))
+          IO(client.sendAsync(request, HttpResponse.BodyHandlers.ofString())),
         ).flatMap { resp =>
           if resp.statusCode == 200 then IO.pure(resp.body)
           else IO.raiseError(RuntimeException(s"HTTP ${resp.statusCode} on $path: ${resp.body}"))
@@ -75,11 +75,11 @@ object StringTransform extends IOApp.Simple:
   // ---------------------------------------------------------------------------
   // 3. Business logic: written once, against the algebra only
   // ---------------------------------------------------------------------------
-  def report[F[_] : Monad](ops: StringOps[F])(s: String): F[String] =
+  def report[F[_]: Monad](ops: StringOps[F])(s: String): F[String] =
     for
-      up <- ops.toUpper(s)
-      low <- ops.toLower(s)
-      n <- ops.length(s)
+      up   <- ops.toUpper(s)
+      low  <- ops.toLower(s)
+      n    <- ops.length(s)
       freq <- ops.charFrequencies(s)
     yield s"upper=$up lower=$low length=$n freq=" +
       freq.toList.sorted.map((c, k) => s"'$c'=$k").mkString(" ")
@@ -89,8 +89,6 @@ object StringTransform extends IOApp.Simple:
   //    (it reuses the direct interpreter, in Id)
   // ---------------------------------------------------------------------------
 
-
-
   val server: Resource[IO, URI] =
     Resource
       .make(IO {
@@ -98,19 +96,23 @@ object StringTransform extends IOApp.Simple:
         val ops = StringOps.direct[Id]
 
         def route(path: String)(f: String => String): Unit =
-          srv.createContext(path, (ex: HttpExchange) => {
-            val in = String(ex.getRequestBody.readAllBytes, "UTF-8")
-            val out = f(in).getBytes("UTF-8")
-            ex.sendResponseHeaders(200, out.length)
-            ex.getResponseBody.write(out)
-            ex.close()
-          })
+          srv.createContext(
+            path,
+            (ex: HttpExchange) => {
+              val in  = String(ex.getRequestBody.readAllBytes, "UTF-8")
+              val out = f(in).getBytes("UTF-8")
+              ex.sendResponseHeaders(200, out.length)
+              ex.getResponseBody.write(out)
+              ex.close()
+            },
+          )
 
         route("/upper")(ops.toUpper)
         route("/lower")(ops.toLower)
         route("/length")(s => ops.length(s).toString)
         route("/frequencies")(s =>
-          ops.charFrequencies(s).map((c, k) => s"${c.toInt}:$k").mkString("\n"))
+          ops.charFrequencies(s).map((c, k) => s"${c.toInt}:$k").mkString("\n"),
+        )
 
         srv.start()
         srv

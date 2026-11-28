@@ -1,7 +1,6 @@
 package alacarte.claude.telefile
 
-
-import alacarte.claude.util.{*, given}
+import alacarte.claude.util.{ *, given }
 
 // ---------------------------------------------------------------------------
 // Teletype
@@ -9,10 +8,9 @@ enum Teletype[A]:
   case GetChar(k: Char => A)
   case PutChar(c: Char, k: A)
 
-
 given Functor[Teletype] with
   def map[A, B](t: Teletype[A])(f: A => B): Teletype[B] = t match
-    case Teletype.GetChar(k) => Teletype.GetChar(c => f(k(c)))
+    case Teletype.GetChar(k)    => Teletype.GetChar(c => f(k(c)))
     case Teletype.PutChar(c, k) => Teletype.PutChar(c, f(k))
 
 def getChar[F[_]](using Teletype :<: F): Free[F, Char] =
@@ -29,9 +27,8 @@ enum FileSystem[A]:
 
 given Functor[FileSystem] with
   def map[A, B](t: FileSystem[A])(f: A => B): FileSystem[B] = t match
-    case FileSystem.ReadFile(p, k) => FileSystem.ReadFile(p, s => f(k(s)))
+    case FileSystem.ReadFile(p, k)     => FileSystem.ReadFile(p, s => f(k(s)))
     case FileSystem.WriteFile(p, c, k) => FileSystem.WriteFile(p, c, f(k))
-
 
 def readFile[F[_]](path: String)(using FileSystem :<: F): Free[F, String] =
   injectT[FileSystem, F, String](FileSystem.ReadFile(path, s => Pure(s)))
@@ -39,14 +36,13 @@ def readFile[F[_]](path: String)(using FileSystem :<: F): Free[F, String] =
 def writeFile[F[_]](path: String, contents: String)(using FileSystem :<: F): Free[F, Unit] =
   injectT[FileSystem, F, Unit](FileSystem.WriteFile(path, contents, Pure(())))
 
-
 def mapMUnit[F[_], A](xs: List[A])(f: A => Free[F, Unit])(using Functor[F]): Free[F, Unit] =
   xs.foldRight(Pure[F, Unit](()): Free[F, Unit])((a, acc) => f(a).flatMap(_ => acc))
 
 def cat[F[_]](path: String)(using Teletype :<: F, FileSystem :<: F, Functor[F]): Free[F, Unit] =
   for
     contents <- readFile[F](path)
-    _ <- mapMUnit[F, Char](contents.toList)(c => putChar[F](c))
+    _        <- mapMUnit[F, Char](contents.toList)(c => putChar[F](c))
   yield ()
 
 // ---------------------------------------------------------------------------
@@ -60,8 +56,8 @@ given Exec[Teletype] with
   def execAlgebra[A](t: Teletype[() => A]): () => A = t match
     case Teletype.GetChar(k) => () => k(scala.io.StdIn.readChar())()
     case Teletype.PutChar(c, k) => () => {
-      print(c); k()
-    }
+        print(c); k()
+      }
 
 given Exec[FileSystem] with
   def execAlgebra[A](t: FileSystem[() => A]): () => A = t match
@@ -80,8 +76,6 @@ given execSum[F[_], G[_]](using ef: Exec[F], eg: Exec[G]): Exec[F :+: G] with
 def exec[F[_], A](t: Free[F, A])(using Functor[F], Exec[F]): () => A =
   Free.foldTerm[F, A, () => A](a => () => a, summon[Exec[F]].execAlgebra)(t)
 
-
 @main def demoTeleFile(): Unit =
   // Teletype / FileSystem (uncomment to try; needs a file foo.txt)
-  exec(cat[Teletype :+: FileSystem]("./alacarte.txt"))()
-
+  exec(cat[Teletype :+: FileSystem]("src/main/resources/alacarte.txt"))()

@@ -1,6 +1,6 @@
 package alacarte.claude.tick
 
-import alacarte.claude.util.{*, given}
+import alacarte.claude.util.{ *, given }
 
 // ---------------------------------------------------------------------------
 // A calculator monad: Incr / Recall / Clear, run against a memory cell

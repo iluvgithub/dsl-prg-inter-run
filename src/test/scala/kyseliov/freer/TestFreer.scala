@@ -8,7 +8,8 @@ import org.scalatest.matchers.should.Matchers.shouldBe
 class TestFreer extends FunSuite:
   test(" multiple effects : ask, log, exception"):
     // arrange
-    val ef: Eff[NoFx, Either[String, ((Int, Int), List[String])]] = runExc(runWriter(runState(5)(runReader(10)(program[Fx]))))
+    val ef: Eff[NoFx, Either[String, ((Int, Int), List[String])]] =
+      runExc(runWriter(runState(5)(runReader(10)(program[Fx]))))
     // act
     val r1: Either[String, ((Int, Int), List[String])] = run(ef)
     // assert

@@ -1,13 +1,12 @@
 package kyseliov.example
 
-
 enum Eff[R, A]:
   case Pure(a: A)
   case Impure[R, X, A](union: Union[R, X], k: X => Eff[R, A]) extends Eff[R, A]
 
   def flatMap[B](f: A => Eff[R, B]): Eff[R, B] = this match
-    case Pure(a)       => f(a)
-    case Impure(u, k)  => Impure(u, x => k(x).flatMap(f))
+    case Pure(a)      => f(a)
+    case Impure(u, k) => Impure(u, x => k(x).flatMap(f))
 
   def map[B](f: A => B): Eff[R, B] = flatMap(a => Pure(f(a)))
 

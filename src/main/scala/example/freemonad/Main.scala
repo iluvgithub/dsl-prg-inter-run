@@ -16,11 +16,10 @@ package example.freemonad
 
 import example.freemonad.interpreter.Interpreters.InMemoryInterpreter
 import example.freemonad.program.Program
-import example.freemonad.runner.Runner.{runInMemory, runTransactionally}
+import example.freemonad.runner.Runner.{ runInMemory, runTransactionally }
 
 import java.sql.DriverManager
 import scala.util.Using
-
 
 // =============================================================================
 // Demo: same program, two interpreters, two runners
@@ -30,7 +29,7 @@ object Main:
   @main def runDemo(): Unit =
 
     val program = Program.transfer("a-1", "a-2", 100)
-    val broken = Program.transfer("a-1", "missing", 100) // debit ok, credit fails
+    val broken  = Program.transfer("a-1", "missing", 100) // debit ok, credit fails
 
     // ---- in-memory ----
     val mem = InMemoryInterpreter(Map("a-1" -> BigDecimal(500), "a-2" -> BigDecimal(0)))
@@ -40,7 +39,7 @@ object Main:
     println(s"in-memory state  : ${mem.snapshot}  (debit NOT rolled back)")
 
     // ---- JDBC (H2 in-memory database) ----
-    val url = "jdbc:h2:mem:demo;DB_CLOSE_DELAY=-1"
+    val url  = "jdbc:h2:mem:demo;DB_CLOSE_DELAY=-1"
     val open = () => DriverManager.getConnection(url)
 
     Using.resource(open()): c =>

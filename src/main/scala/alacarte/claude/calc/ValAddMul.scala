@@ -1,6 +1,6 @@
 package alacarte.claude.calc
 
-import alacarte.claude.util.{*, given}
+import alacarte.claude.util.{ *, given }
 
 // ---------------------------------------------------------------------------
 // Expression signatures, smart constructors
@@ -115,20 +115,18 @@ given Field[Double] with
 
   def mul(x: Double, y: Double): Double = x * y
 
-
 @main def demoValAddMul(): Unit =
 
   type ValInt[X] = Val[Int, X]
-  val x: Fix[ValInt :+: Add] = add(fromValue(30000), add(fromValue(1330), fromValue(7)))
+  val x: Fix[ValInt :+: Add]         = add(fromValue(30000), add(fromValue(1330), fromValue(7)))
   val y: Fix[ValInt :+: Add :+: Mul] = mul(fromValue(80), add(fromValue(5), fromValue(4)))
   val z: Fix[ValInt :+: Add :+: Mul] = distr(y).get
   println(s"eval x   = ${eval(x)}") // 31337
 
-
   println(s"pretty x = ${pretty(x)}") // (30000 + (1330 + 7))
 
   // Adding multiplication: Val :+: Add :+: Mul
-  println(s"eval y   = ${eval(y)}") // 720
+  println(s"eval y   = ${eval(y)}")   // 720
   println(s"pretty y = ${pretty(y)}") // (80 * (5 + 4))
 
   // Distribution via pattern matching with prj
@@ -139,4 +137,3 @@ given Field[Double] with
   type ValDouble[X] = Val[Double, X]
   val d: Fix[ValDouble :+: Add] = add(fromValue(30000.0), add(fromValue(1330.0), fromValue(7.0)))
   println(s"eval d   = ${eval(d)}") //  31337.0
-

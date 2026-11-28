@@ -13,7 +13,7 @@ final case class Account(no: String, balance: BigDecimal)
 
 enum AccountOp[A]:
   case Credit(no: String, amt: BigDecimal) extends AccountOp[Account]
-  case Debit(no: String, amt: BigDecimal) extends AccountOp[Account]
+  case Debit(no: String, amt: BigDecimal)  extends AccountOp[Account]
 
 type AccountF[A] = Free[AccountOp, A]
 

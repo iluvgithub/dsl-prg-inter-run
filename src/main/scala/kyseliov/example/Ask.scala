@@ -5,7 +5,7 @@ import kyseliov.*
 // Effect 1: Reader / Environment
 case class Ask[E, A](extract: E => A)
 def ask[E, R](using Member[[X] =>> Ask[E, X], R]): Eff[R, E] =
-  Eff.send(Ask[E,E](identity))
+  Eff.send(Ask[E, E](identity))
 
 // Effect 2: Console Logging
 case class Log[A](msg: String, next: A)
