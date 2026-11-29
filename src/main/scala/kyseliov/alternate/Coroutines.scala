@@ -1,6 +1,6 @@
 package kyseliov.alternate
 
-import cats.{Functor, Monad}
+import cats.{ Functor, Monad }
 
 final case class Emit[O, A](o: O, a: A)
 

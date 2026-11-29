@@ -1,6 +1,6 @@
 package kyseliov.alternate
 
-import cats.{Functor, Monad}
+import cats.{ Functor, Monad }
 
 import scala.annotation.tailrec
 
