@@ -2,33 +2,32 @@ package com.myway.taglessfinal.bank.interpreter.memory
 
 import cats.arrow.FunctionK
 import cats.syntax.all.*
-import cats.{Functor, Monad}
+import cats.{ Functor, Monad }
 import com.myway.taglessfinal.bank.dsl.*
 
 object LogBanking:
 
-  def apply[F[_]: Functor, G[_] ](banking: Banking[F])(
-    writeLog: String => G[Unit],
+  def apply[F[_]: Functor, G[_]](banking: Banking[F])(
+    writeLog: G[String] => G[Unit],
     lift: FunctionK[F, G],
   )(using G: Monad[G]): Banking[G] =
     new Banking[G]:
       override def readAccount(id: AccountId): G[Account] =
-        log(s"read id=${id.name}")(banking.readAccount(id))
+        val out = banking.readAccount(id)
+        log(out.map(x => s"have read account=${x.id}->${x.amount}"))(out)
 
       override def createAccount(id: AccountId): G[Unit] =
-        log(s"create id=${id.name}")(banking.createAccount(id))
+        val out = banking.createAccount(id)
+        log(out.map(_ => s"create id=${id.name}"))(out)
 
       override def setAccount(account: AccountId, newAmount: Double): G[Unit] =
-        log(s"set id=${account.name} amount=$newAmount")(
-          banking.setAccount(account, newAmount),
-        )
+        val out: F[Unit] = banking.setAccount(account, newAmount)
+        log(out.map(_ => s"set id=${account.name} amount=$newAmount"))(out)
 
-      private def log[A](message: String)(effect: F[A]): G[A] =
-        writeLog(message) *> lift(effect)
+      private def log[A](message: F[String])(effect: F[A]): G[A] =
+        writeLog(lift(message)) *> lift(effect)
 
       override def listAllAccounts: G[List[Account]] =
         val out: F[List[Account]] = banking.listAllAccounts
-        val ms: F[String] = out.map(_.size.toString)
-        log(s"list all accounts ")(out)
-
-
+        val ms: F[String]         = out.map(l => s"list all accounts, size=${l.size}")
+        log(ms)(out)

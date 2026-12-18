@@ -23,15 +23,17 @@ object BankTransaction extends IOApp.Simple:
     yield ()
 
   override def run: IO[Unit] =
-    val alice = AccountId("alice")
-    val bob   = AccountId("bob")
-
+    val alice                            = AccountId("alice")
+    val bob                              = AccountId("bob")
+    val writeLog: IO[String] => IO[Unit] = _.flatMap(IO.println)
     for
       accounts <- Ref.of[IO, Map[AccountId, Double]](Map(alice -> 100.0, bob -> 0.0))
       banking = LogBanking(MemoryBanking[IO](accounts))(
-        message => Console[IO].println(message),
+        writeLog,
         FunctionK.id[IO],
       )
-      _ <- transaction(banking)(alice, bob, 10.0)
-      _ <- banking.listAllAccounts
+      _   <- transaction(banking)(alice, bob, 10.0)
+      all <- banking.listAllAccounts
+      _ <-
+        all.traverse(account => IO.println(s"account:[${account.id.name}]\t-> ${account.amount}"))
     yield ()

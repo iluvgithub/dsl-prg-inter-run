@@ -1,7 +1,7 @@
 package com.myway.taglessfinal.bank.program
 
-import cats.data.WriterT
 import cats.arrow.FunctionK
+import cats.data.WriterT
 import cats.effect.{ IO, Ref }
 import com.myway.taglessfinal.bank.dsl.*
 import com.myway.taglessfinal.bank.interpreter.memory.{ LogBanking, MemoryBanking }
@@ -24,28 +24,27 @@ class TestBankTransaction extends CatsEffectSuite with Matchers:
       aliceAccount.amount shouldBe 90.0
       bobAccount.amount shouldBe 10.0
 
-
   test("list all  accounts"):
     for
       accounts <- Ref.of[IO, Map[AccountId, Double]](Map(alice -> 100.0, bob -> 0.0))
       banking = new MemoryBanking[IO](accounts)
       all <- banking.listAllAccounts
-    yield
-      all shouldBe List(
-        Account(AccountId("alice"), 100.0),
-        Account(AccountId("bob"), 0.0)
-      )
-
-
+    yield all shouldBe List(
+      Account(AccountId("alice"), 100.0),
+      Account(AccountId("bob"), 0.0),
+    )
 
   test("transfers money between accounts, success with logs"):
-    type Result[A] = WriterT[IO, List[String], A]
+    type Result[A] = WriterT[IO, List[String], A] // equivalent to IO[(List[String],A)]
+    val writerLog: Result[String] => Result[Unit] =
+      _.flatMap(message => WriterT.tell[IO, List[String]](List(message)))
+
     for
       accounts <- Ref.of[IO, Map[AccountId, Double]](Map(alice -> 100.0, bob -> 0.0))
       lift = new FunctionK[IO, Result]:
         override def apply[A](effect: IO[A]): Result[A] = WriterT.liftF(effect)
       banking = LogBanking(new MemoryBanking[IO](accounts))(
-        message => WriterT.tell[IO, List[String]](List(message)),
+        writerLog,
         lift,
       )
       result: Result[(Account, Account)] =
@@ -58,12 +57,12 @@ class TestBankTransaction extends CatsEffectSuite with Matchers:
     yield
       val (logs, (aliceAccount, bobAccount)) = outcome
       logs shouldBe List(
-        "read id=alice",
-        "read id=bob",
+        "have read account=AccountId(alice)->100.0",
+        "have read account=AccountId(bob)->0.0",
         "set id=alice amount=90.0",
         "set id=bob amount=10.0",
-        "read id=alice",
-        "read id=bob",
+        "have read account=AccountId(alice)->90.0",
+        "have read account=AccountId(bob)->10.0",
       )
       aliceAccount.amount shouldBe 90.0
       bobAccount.amount shouldBe 10.0
