@@ -21,6 +21,9 @@
       <!-- Typelevel -->
       <cats.version>2.13.0</cats.version>
       <cats.effect.version>3.7.1</cats.effect.version>
+      <fs2.version>3.14.0</fs2.version>
+      <http4s.version>0.23.39</http4s.version>
+      <tapir.version>1.13.33</tapir.version>
       <cats.effect.testkit.version>${cats.effect.version}</cats.effect.testkit.version>
 
       <!-- Atnos Eff -->
@@ -58,9 +61,32 @@
         </dependency>
 
         <dependency>
+            <groupId>co.fs2</groupId>
+            <artifactId>fs2-core_3</artifactId>
+            <version>${fs2.version}</version>
+        </dependency>
+
+        <dependency>
             <groupId>org.typelevel</groupId>
             <artifactId>cats-free_${scala.binary.version}</artifactId>
             <version>${cats.version}</version>
+        </dependency>
+
+        <!-- HTTP server and Tapir endpoints with Swagger UI -->
+        <dependency>
+            <groupId>org.http4s</groupId>
+            <artifactId>http4s-ember-server_3</artifactId>
+            <version>${http4s.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.softwaremill.sttp.tapir</groupId>
+            <artifactId>tapir-http4s-server_3</artifactId>
+            <version>${tapir.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.softwaremill.sttp.tapir</groupId>
+            <artifactId>tapir-swagger-ui-bundle_3</artifactId>
+            <version>${tapir.version}</version>
         </dependency>
 
         <!-- At​​nos Eff -->
