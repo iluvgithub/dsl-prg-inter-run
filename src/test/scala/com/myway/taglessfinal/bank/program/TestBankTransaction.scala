@@ -2,27 +2,40 @@ package com.myway.taglessfinal.bank.program
 
 import cats.data.WriterT
 import cats.arrow.FunctionK
-import cats.effect.{IO, Ref}
+import cats.effect.{ IO, Ref }
 import com.myway.taglessfinal.bank.dsl.*
-import com.myway.taglessfinal.bank.interpreter.memory.{LogBanking, MemoryBanking}
+import com.myway.taglessfinal.bank.interpreter.memory.{ LogBanking, MemoryBanking }
 import munit.CatsEffectSuite
 import org.scalatest.matchers.should.Matchers
 
 class TestBankTransaction extends CatsEffectSuite with Matchers:
 
   val alice = AccountId("alice")
-  val bob = AccountId("bob")
+  val bob   = AccountId("bob")
 
   test("transfers money between accounts, success"):
     for
       accounts <- Ref.of[IO, Map[AccountId, Double]](Map(alice -> 100.0, bob -> 0.0))
       banking = new MemoryBanking[IO](accounts)
-      _ <- BankTransaction.transaction(banking)(alice, bob, 10)
+      _            <- BankTransaction.transaction(banking)(alice, bob, 10)
       aliceAccount <- banking.readAccount(alice)
-      bobAccount <- banking.readAccount(bob)
+      bobAccount   <- banking.readAccount(bob)
     yield
       aliceAccount.amount shouldBe 90.0
       bobAccount.amount shouldBe 10.0
+
+
+  test("list all  accounts"):
+    for
+      accounts <- Ref.of[IO, Map[AccountId, Double]](Map(alice -> 100.0, bob -> 0.0))
+      banking = new MemoryBanking[IO](accounts)
+      all <- banking.listAllAccounts
+    yield
+      all shouldBe List(
+        Account(AccountId("alice"), 100.0),
+        Account(AccountId("bob"), 0.0)
+      )
+
 
 
   test("transfers money between accounts, success with logs"):
@@ -33,13 +46,13 @@ class TestBankTransaction extends CatsEffectSuite with Matchers:
         override def apply[A](effect: IO[A]): Result[A] = WriterT.liftF(effect)
       banking = LogBanking(new MemoryBanking[IO](accounts))(
         message => WriterT.tell[IO, List[String]](List(message)),
-        lift
+        lift,
       )
       result: Result[(Account, Account)] =
         for
-          _ <- BankTransaction.transaction(banking)(alice, bob, 10)
+          _            <- BankTransaction.transaction(banking)(alice, bob, 10)
           aliceAccount <- banking.readAccount(alice)
-          bobAccount <- banking.readAccount(bob)
+          bobAccount   <- banking.readAccount(bob)
         yield (aliceAccount, bobAccount)
       outcome <- result.run
     yield
@@ -50,12 +63,7 @@ class TestBankTransaction extends CatsEffectSuite with Matchers:
         "set id=alice amount=90.0",
         "set id=bob amount=10.0",
         "read id=alice",
-        "read id=bob"
+        "read id=bob",
       )
       aliceAccount.amount shouldBe 90.0
       bobAccount.amount shouldBe 10.0
-
-
-
-
-
