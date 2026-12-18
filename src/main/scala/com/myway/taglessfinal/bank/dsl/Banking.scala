@@ -1,7 +1,7 @@
 package com.myway.taglessfinal.bank.dsl
 
 final case class AccountId(name: String)
-final case class Account(name: AccountId, amount: Double)
+final case class Account(id: AccountId, amount: Double)
 
 trait Banking[F[_]]:
   def readAccount(id: AccountId): F[Account]
@@ -9,8 +9,8 @@ trait Banking[F[_]]:
   def createAccount(id: AccountId): F[Unit]
 
   def setAccount(account: AccountId, newAmount: Double): F[Unit]
-  
-  def listAllAccounts:F[List[Account]]
+
+  def listAllAccounts: F[List[Account]]
 
 enum BankError(message: String) extends RuntimeException(message):
   case AccountNotFound(id: AccountId)
