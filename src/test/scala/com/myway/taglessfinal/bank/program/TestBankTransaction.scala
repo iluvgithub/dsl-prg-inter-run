@@ -1,6 +1,7 @@
 package com.myway.taglessfinal.bank.program
 
 import cats.data.WriterT
+import cats.arrow.FunctionK
 import cats.effect.{IO, Ref}
 import com.myway.taglessfinal.bank.dsl.*
 import com.myway.taglessfinal.bank.interpreter.memory.{LogBanking, MemoryBanking}
@@ -28,7 +29,12 @@ class TestBankTransaction extends CatsEffectSuite with Matchers:
     type Result[A] = WriterT[IO, List[String], A]
     for
       accounts <- Ref.of[IO, Map[AccountId, Double]](Map(alice -> 100.0, bob -> 0.0))
-      banking = LogBanking(new MemoryBanking[IO](accounts))
+      lift = new FunctionK[IO, Result]:
+        override def apply[A](effect: IO[A]): Result[A] = WriterT.liftF(effect)
+      banking = LogBanking(new MemoryBanking[IO](accounts))(
+        message => WriterT.tell[IO, List[String]](List(message)),
+        lift
+      )
       result: Result[(Account, Account)] =
         for
           _ <- BankTransaction.transaction(banking)(alice, bob, 10)
