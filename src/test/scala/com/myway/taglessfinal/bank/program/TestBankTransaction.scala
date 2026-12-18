@@ -1,0 +1,55 @@
+package com.myway.taglessfinal.bank.program
+
+import cats.data.WriterT
+import cats.effect.{IO, Ref}
+import com.myway.taglessfinal.bank.dsl.*
+import com.myway.taglessfinal.bank.interpreter.memory.{LogBanking, MemoryBanking}
+import munit.CatsEffectSuite
+import org.scalatest.matchers.should.Matchers
+
+class TestBankTransaction extends CatsEffectSuite with Matchers:
+
+  val alice = AccountId("alice")
+  val bob = AccountId("bob")
+
+  test("transfers money between accounts, success"):
+    for
+      accounts <- Ref.of[IO, Map[AccountId, Double]](Map(alice -> 100.0, bob -> 0.0))
+      banking = new MemoryBanking[IO](accounts)
+      _ <- BankTransaction.transaction(banking)(alice, bob, 10)
+      aliceAccount <- banking.readAccount(alice)
+      bobAccount <- banking.readAccount(bob)
+    yield
+      aliceAccount.amount shouldBe 90.0
+      bobAccount.amount shouldBe 10.0
+
+
+  test("transfers money between accounts, success with logs"):
+    type Result[A] = WriterT[IO, List[String], A]
+    for
+      accounts <- Ref.of[IO, Map[AccountId, Double]](Map(alice -> 100.0, bob -> 0.0))
+      banking = LogBanking(new MemoryBanking[IO](accounts))
+      result: Result[(Account, Account)] =
+        for
+          _ <- BankTransaction.transaction(banking)(alice, bob, 10)
+          aliceAccount <- banking.readAccount(alice)
+          bobAccount <- banking.readAccount(bob)
+        yield (aliceAccount, bobAccount)
+      outcome <- result.run
+    yield
+      val (logs, (aliceAccount, bobAccount)) = outcome
+      logs shouldBe List(
+        "read id=alice",
+        "read id=bob",
+        "set id=alice amount=90.0",
+        "set id=bob amount=10.0",
+        "read id=alice",
+        "read id=bob"
+      )
+      aliceAccount.amount shouldBe 90.0
+      bobAccount.amount shouldBe 10.0
+
+
+
+
+
