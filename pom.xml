@@ -79,8 +79,23 @@
             <version>${http4s.version}</version>
         </dependency>
         <dependency>
+            <groupId>org.http4s</groupId>
+            <artifactId>http4s-ember-client_3</artifactId>
+            <version>${http4s.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.http4s</groupId>
+            <artifactId>http4s-circe_3</artifactId>
+            <version>${http4s.version}</version>
+        </dependency>
+        <dependency>
             <groupId>com.softwaremill.sttp.tapir</groupId>
             <artifactId>tapir-http4s-server_3</artifactId>
+            <version>${tapir.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.softwaremill.sttp.tapir</groupId>
+            <artifactId>tapir-json-circe_3</artifactId>
             <version>${tapir.version}</version>
         </dependency>
         <dependency>
