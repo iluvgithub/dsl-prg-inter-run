@@ -2,11 +2,17 @@ package adamwarski.eventsourcing
 import cats.Monad
 
 // https://warski.org/blog/2015/10/event-sourcing-free-monads-free-sourcing/
+case class Handled[E](e: E)
 sealed trait ES[E, A[_], R]:
 
   def flatMap[R2](f: R => ES[E, A, R2]): ES[E, A, R2] = FlatMap(this, f)
 
   def map[R2](f: R => R2): ES[E, A, R2] = flatMap(r => Pure(f(r)))
+
+  // def handleEvents(
+     //               modelUpdate: PartialFunction[E, ES[Nothing, A, Unit]],
+     //               eventListener: PartialFunction[E, ES[E, A, Unit]]): ES[Handled[E], A, R]
+
 
 final case class Pure[E, A[_], R](r: R) extends ES[E, A, R]
 
