@@ -1,4 +1,4 @@
-package com.myway.taglessfinal.bank.interpreter.httpserver
+package com.myway.taglessfinal.bank.interpreter.httpserver.server
 
 import com.myway.taglessfinal.bank.dsl.{ Account, AccountId }
 import io.circe.{ Decoder, Encoder }
@@ -16,24 +16,32 @@ object BankingEndpoints:
   )
   given Decoder[Account] = Decoder.forProduct2("id", "amount")(Account.apply)
 
-  val readAccount =
+  val readAccount: Endpoint[Unit, String, Unit, Account, Any] =
     endpoint.get
+      .name("readAccount")
+      .description("Read an account by its identifier")
       .in("accounts" / path[String]("id"))
       .out(jsonBody[Account])
 
-  val createAccount =
+  val createAccount: Endpoint[Unit, String, Unit, Unit, Any] =
     endpoint.put
+      .name("createAccount")
+      .description("Create an account with an initial balance of zero")
       .in("accounts" / path[String]("id"))
       .out(emptyOutput)
 
-  val setAccount =
+  val setAccount: Endpoint[Unit, (String, Double), Unit, Unit, Any] =
     endpoint.post
+      .name("setAccount")
+      .description("Set the balance of an existing account")
       .in("accounts" / path[String]("id"))
       .in(query[Double]("newAmount"))
       .out(emptyOutput)
 
-  val listAllAccounts =
+  val listAllAccounts: Endpoint[Unit, Unit, Unit, List[Account], Any] =
     endpoint.get
+      .name("listAllAccounts")
+      .description("List all accounts")
       .in("accounts")
       .out(jsonBody[List[Account]])
 
