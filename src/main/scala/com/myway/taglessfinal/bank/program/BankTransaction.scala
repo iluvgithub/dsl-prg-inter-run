@@ -1,12 +1,13 @@
 package com.myway.taglessfinal.bank.program
 
 import cats.arrow.FunctionK
-import cats.effect.{ IO, IOApp, Ref }
+import cats.effect.{IO, IOApp, Ref}
 import cats.syntax.all.*
-import cats.{ Monad, MonadError }
+import cats.{Monad, MonadError}
 import com.myway.taglessfinal.bank.dsl.BankError.CannotSetNegativeAccount
-import com.myway.taglessfinal.bank.dsl.{ AccountId, Banking }
-import com.myway.taglessfinal.bank.interpreter.memory.{ LogBanking, MemoryBanking }
+import com.myway.taglessfinal.bank.dsl.{Account, AccountId, Banking}
+import com.myway.taglessfinal.bank.interpreter.memory.MemoryBanking
+import com.myway.taglessfinal.bank.program.BankTransaction.decorateWithLogging
 
 object BankTransaction:
 
@@ -37,6 +38,32 @@ object BankTransaction:
       _           <- setSecureAccount(banking)(from, fromAccount.amount - amount)
       _           <- setSecureAccount(banking)(to, toAccount.amount + amount)
     yield ()
+    
+  def decorateWithLogging[F[_], G[_]](banking: Banking[F])(
+    writeLog0: String => G[Unit],
+    lift: FunctionK[F, G],
+  )(using G: Monad[G]):Banking[G] =  new Banking[G]:
+
+        private val writeLog: G[String] => G[Unit] = _.flatMap(writeLog0)
+      
+        override def readAccount(id: AccountId): G[Account] =
+          log(banking.readAccount(id))(account =>
+            s"have read account=${account.id}->${account.amount}",
+          )
+      
+        override def createAccount(id: AccountId): G[Unit] =
+          log(banking.createAccount(id))(_ => s"create id=${id.name}")
+      
+        override def setAccount(account: AccountId, newAmount: Double): G[Unit] =
+          log(banking.setAccount(account, newAmount))(_ =>
+            s"set id=${account.name} amount=$newAmount",
+          )
+      
+        private def log[A](effect: F[A])(message: A => String): G[A] =
+          lift(effect).flatTap(result => writeLog(G.pure(message(result))))
+      
+        override def listAllAccounts: G[List[Account]] =
+          log(banking.listAllAccounts)(accounts => s"list all accounts, size=${accounts.size}")
 
 object BankTransactionMain extends IOApp.Simple:
   override def run: IO[Unit] =
@@ -45,7 +72,7 @@ object BankTransactionMain extends IOApp.Simple:
 
     for
       accounts <- Ref.of[IO, Map[AccountId, Double]](Map(alice -> 100.0, bob -> 0.0))
-      banking = LogBanking(MemoryBanking[IO](accounts))(
+      banking = decorateWithLogging(MemoryBanking[IO](accounts))(
         IO.println,
         FunctionK.id[IO],
       )

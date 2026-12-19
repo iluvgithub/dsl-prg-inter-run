@@ -2,10 +2,11 @@ package com.myway.taglessfinal.bank.program
 
 import cats.arrow.FunctionK
 import cats.data.WriterT
-import cats.effect.{ IO, Ref }
+import cats.effect.{IO, Ref}
 import com.myway.taglessfinal.bank.dsl.*
 import com.myway.taglessfinal.bank.dsl.BankError.CannotSetNegativeAccount
-import com.myway.taglessfinal.bank.interpreter.memory.{ LogBanking, MemoryBanking }
+import com.myway.taglessfinal.bank.interpreter.memory.MemoryBanking
+import com.myway.taglessfinal.bank.program.BankTransaction.decorateWithLogging
 import munit.CatsEffectSuite
 import org.scalatest.matchers.should.Matchers
 
@@ -49,7 +50,7 @@ class TestBankTransaction extends CatsEffectSuite with Matchers:
       accounts <- Ref.of[IO, Map[AccountId, Double]](Map(alice -> 100.0, bob -> 0.0))
       lift = new FunctionK[IO, Result]:
         override def apply[A](effect: IO[A]): Result[A] = WriterT.liftF(effect)
-      banking = LogBanking(new MemoryBanking[IO](accounts))(
+      banking = decorateWithLogging(new MemoryBanking[IO](accounts))(
         message => WriterT.tell[IO, List[String]](List(message)),
         lift,
       )

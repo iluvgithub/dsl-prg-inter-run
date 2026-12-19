@@ -5,7 +5,8 @@ import cats.effect.{ Async, IO, IOApp, Ref }
 import cats.syntax.all.*
 import com.comcast.ip4s.{ Host, Port }
 import com.myway.taglessfinal.bank.dsl.{ AccountId, Banking }
-import com.myway.taglessfinal.bank.interpreter.memory.{ LogBanking, MemoryBanking }
+import com.myway.taglessfinal.bank.interpreter.memory.MemoryBanking
+import com.myway.taglessfinal.bank.program.BankTransaction.decorateWithLogging
 import org.http4s.ember.server.EmberServerBuilder
 import org.http4s.{ HttpApp, HttpRoutes }
 import pureconfig.ConfigReader
@@ -72,7 +73,7 @@ object BankingHttpServer extends IOApp.Simple:
         new IllegalArgumentException(s"Invalid server port: ${config.port}"),
       )
       accounts <- Ref.of[IO, Map[AccountId, Double]](Map.empty)
-      banking = LogBanking[IO, IO](MemoryBanking[IO](accounts))(
+      banking = decorateWithLogging[IO, IO](MemoryBanking[IO](accounts))(
         IO.println,
         FunctionK.id[IO],
       )
