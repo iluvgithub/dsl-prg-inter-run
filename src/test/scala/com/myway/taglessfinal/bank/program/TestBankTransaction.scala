@@ -2,7 +2,7 @@ package com.myway.taglessfinal.bank.program
 
 import cats.arrow.FunctionK
 import cats.data.WriterT
-import cats.effect.{IO, Ref}
+import cats.effect.{ IO, Ref }
 import com.myway.taglessfinal.bank.dsl.*
 import com.myway.taglessfinal.bank.dsl.BankError.CannotSetNegativeAccount
 import com.myway.taglessfinal.bank.interpreter.memory.MemoryBanking
