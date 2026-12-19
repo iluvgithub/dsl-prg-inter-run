@@ -4,6 +4,7 @@ import cats.arrow.FunctionK
 import cats.data.WriterT
 import cats.effect.{ IO, Ref }
 import com.myway.taglessfinal.bank.dsl.*
+import com.myway.taglessfinal.bank.dsl.BankError.CannotSetNegativeAccount
 import com.myway.taglessfinal.bank.interpreter.memory.{ LogBanking, MemoryBanking }
 import munit.CatsEffectSuite
 import org.scalatest.matchers.should.Matchers
@@ -24,6 +25,13 @@ class TestBankTransaction extends CatsEffectSuite with Matchers:
       aliceAccount.amount shouldBe 90.0
       bobAccount.amount shouldBe 10.0
 
+  test("transfers money between accounts, failure due to negative amount"):
+    for
+      accounts <- Ref.of[IO, Map[AccountId, Double]](Map(alice -> 100.0, bob -> 0.0))
+      banking = new MemoryBanking[IO](accounts)
+      e <- BankTransaction.transaction(banking)(alice, bob, -10).attempt
+    yield e shouldBe Left(CannotSetNegativeAccount(bob))
+
   test("list all  accounts"):
     for
       accounts <- Ref.of[IO, Map[AccountId, Double]](Map(alice -> 100.0, bob -> 0.0))
@@ -36,15 +44,13 @@ class TestBankTransaction extends CatsEffectSuite with Matchers:
 
   test("transfers money between accounts, success with logs"):
     type Result[A] = WriterT[IO, List[String], A] // equivalent to IO[(List[String],A)]
-    val writerLog: Result[String] => Result[Unit] =
-      _.flatMap(message => WriterT.tell[IO, List[String]](List(message)))
 
     for
       accounts <- Ref.of[IO, Map[AccountId, Double]](Map(alice -> 100.0, bob -> 0.0))
       lift = new FunctionK[IO, Result]:
         override def apply[A](effect: IO[A]): Result[A] = WriterT.liftF(effect)
       banking = LogBanking(new MemoryBanking[IO](accounts))(
-        writerLog,
+        message => WriterT.tell[IO, List[String]](List(message)),
         lift,
       )
       result: Result[(Account, Account)] =

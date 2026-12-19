@@ -1,33 +1,35 @@
 package com.myway.taglessfinal.bank.interpreter.memory
 
+import cats.Monad
 import cats.arrow.FunctionK
 import cats.syntax.all.*
-import cats.{ Functor, Monad }
 import com.myway.taglessfinal.bank.dsl.*
 
 object LogBanking:
 
-  def apply[F[_]: Functor, G[_]](banking: Banking[F])(
-    writeLog: G[String] => G[Unit],
+  def apply[F[_], G[_]](banking: Banking[F])(
+    writeLog0: String => G[Unit],
     lift: FunctionK[F, G],
   )(using G: Monad[G]): Banking[G] =
     new Banking[G]:
+
+      private val writeLog: G[String] => G[Unit] = _.flatMap(writeLog0)
+
       override def readAccount(id: AccountId): G[Account] =
-        val out = banking.readAccount(id)
-        log(out.map(x => s"have read account=${x.id}->${x.amount}"))(out)
+        log(banking.readAccount(id))(account =>
+          s"have read account=${account.id}->${account.amount}",
+        )
 
       override def createAccount(id: AccountId): G[Unit] =
-        val out = banking.createAccount(id)
-        log(out.map(_ => s"create id=${id.name}"))(out)
+        log(banking.createAccount(id))(_ => s"create id=${id.name}")
 
       override def setAccount(account: AccountId, newAmount: Double): G[Unit] =
-        val out: F[Unit] = banking.setAccount(account, newAmount)
-        log(out.map(_ => s"set id=${account.name} amount=$newAmount"))(out)
+        log(banking.setAccount(account, newAmount))(_ =>
+          s"set id=${account.name} amount=$newAmount",
+        )
 
-      private def log[A](message: F[String])(effect: F[A]): G[A] =
-        writeLog(lift(message)) *> lift(effect)
+      private def log[A](effect: F[A])(message: A => String): G[A] =
+        lift(effect).flatTap(result => writeLog(G.pure(message(result))))
 
       override def listAllAccounts: G[List[Account]] =
-        val out: F[List[Account]] = banking.listAllAccounts
-        val ms: F[String]         = out.map(l => s"list all accounts, size=${l.size}")
-        log(ms)(out)
+        log(banking.listAllAccounts)(accounts => s"list all accounts, size=${accounts.size}")

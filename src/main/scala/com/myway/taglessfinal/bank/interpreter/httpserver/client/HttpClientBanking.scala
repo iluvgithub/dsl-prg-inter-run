@@ -3,7 +3,7 @@ package com.myway.taglessfinal.bank.interpreter.httpserver.client
 import cats.effect.Async
 import cats.syntax.all.*
 import com.myway.taglessfinal.bank.dsl.{ Account, AccountId, Banking }
-import com.myway.taglessfinal.bank.interpreter.httpserver.BankingEndpoints.given
+import com.myway.taglessfinal.bank.interpreter.httpserver.server.BankingEndpoints.given
 import org.http4s.circe.CirceEntityCodec.*
 import org.http4s.client.Client
 import org.http4s.{ Method, Request, Uri }
