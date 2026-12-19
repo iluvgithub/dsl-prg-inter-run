@@ -24,6 +24,7 @@
       <fs2.version>3.14.0</fs2.version>
       <http4s.version>0.23.39</http4s.version>
       <tapir.version>1.13.33</tapir.version>
+      <pureconfig.version>0.17.11</pureconfig.version>
       <cats.effect.testkit.version>${cats.effect.version}</cats.effect.testkit.version>
 
       <!-- Atnos Eff -->
@@ -102,6 +103,16 @@
             <groupId>com.softwaremill.sttp.tapir</groupId>
             <artifactId>tapir-swagger-ui-bundle_3</artifactId>
             <version>${tapir.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.github.pureconfig</groupId>
+            <artifactId>pureconfig-core_3</artifactId>
+            <version>${pureconfig.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.github.pureconfig</groupId>
+            <artifactId>pureconfig-yaml_3</artifactId>
+            <version>${pureconfig.version}</version>
         </dependency>
 
         <!-- At​​nos Eff -->
@@ -228,7 +239,7 @@
                 </configuration>
                 <executions>
                     <execution>
-                        <id>spotless-check</id>
+                        <id>spotless-apply</id>
                         <phase>validate</phase>
                         <goals>
                             <goal>apply</goal>
