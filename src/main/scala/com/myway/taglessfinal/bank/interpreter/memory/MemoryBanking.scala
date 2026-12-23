@@ -27,15 +27,15 @@ final case class MemoryBanking[F[_]](refAccounts: Ref[F, Map[AccountId, Double]]
     yield ()
   }
 
-  override def setAccount(account: AccountId, newAmount: Double): F[Unit] =
+  override def setAccount(id: AccountId, newAmount: Double): F[Unit] =
     for
 
-      updated <- refAccounts.modify { balances =>
-        if balances.contains(account)
-        then (balances.updated(account, newAmount), true)
-        else (balances, false)
+      updated <- refAccounts.modify { balanceMap =>
+        if balanceMap.contains(id)
+        then (balanceMap.updated(id, newAmount), true)
+        else (balanceMap, false)
       }
-      _ <- if updated then F.unit else F.raiseError(AccountNotFound(account))
+      _ <- if updated then F.unit else F.raiseError(AccountNotFound(id))
     yield ()
 
   override def listAllAccounts: F[List[Account]] =

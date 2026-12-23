@@ -15,7 +15,9 @@ trait Banking[F[_]]:
 enum BankError(message: String) extends RuntimeException(message):
   case AccountNotFound(id: AccountId)
       extends BankError(s"Account '${id.name}' was not found")
-  case CannotSetNegativeAccount(id: AccountId)
-      extends BankError(s"Cannot set a negative balance for '${id.name}'")
+  case CannotAskNegativeTransfer(from: AccountId, to:AccountId)
+    extends BankError(s"Cannot set a negative transfer from '${from.name}' to '${to.name}'")
+  case CannotSetNegativeAccount(id: AccountId, amount:Double)
+      extends BankError(s"Cannot set a negative balance for '${id.name}' for amount:$amount")
   case AlreadyExistingAccount(id: AccountId)
       extends BankError(s"Account '${id.name}' already exists")

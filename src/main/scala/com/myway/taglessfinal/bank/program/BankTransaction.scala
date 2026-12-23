@@ -1,11 +1,11 @@
 package com.myway.taglessfinal.bank.program
 
 import cats.arrow.FunctionK
-import cats.effect.{ IO, IOApp, Ref }
+import cats.effect.{IO, IOApp, Ref}
 import cats.syntax.all.*
-import cats.{ Monad, MonadError }
-import com.myway.taglessfinal.bank.dsl.BankError.CannotSetNegativeAccount
-import com.myway.taglessfinal.bank.dsl.{ Account, AccountId, Banking }
+import cats.{Monad, MonadError}
+import com.myway.taglessfinal.bank.dsl.BankError.{CannotAskNegativeTransfer, CannotSetNegativeAccount}
+import com.myway.taglessfinal.bank.dsl.{Account, AccountId, Banking}
 import com.myway.taglessfinal.bank.interpreter.memory.MemoryBanking
 import com.myway.taglessfinal.bank.program.BankTransaction.decorateWithLogging
 
@@ -15,7 +15,7 @@ object BankTransaction:
     F: MonadError[F, Throwable],
   ): F[Unit] =
     if newAmount < 0
-    then F.raiseError(CannotSetNegativeAccount(account))
+    then F.raiseError(CannotSetNegativeAccount(account, newAmount))
     else F.pure(())
 
   def setSecureAccount[F[_]: Monad](banking: Banking[F])(
@@ -31,13 +31,15 @@ object BankTransaction:
     from: AccountId,
     to: AccountId,
     amount: Double,
-  )(using F: MonadError[F, Throwable]): F[Unit] =
-    for
+  )(using F: MonadError[F, Throwable]): F[Unit] = {
+    if(amount<0) F.raiseError(CannotAskNegativeTransfer(from,to))
+    else for
       fromAccount <- banking.readAccount(from)
       toAccount   <- banking.readAccount(to)
       _           <- setSecureAccount(banking)(from, fromAccount.amount - amount)
       _           <- setSecureAccount(banking)(to, toAccount.amount + amount)
     yield ()
+  }
 
   def decorateWithLogging[F[_], G[_]](banking: Banking[F])(
     writeLog0: String => G[Unit],

@@ -4,7 +4,10 @@ import cats.arrow.FunctionK
 import cats.data.WriterT
 import cats.effect.{ IO, Ref }
 import com.myway.taglessfinal.bank.dsl.*
-import com.myway.taglessfinal.bank.dsl.BankError.CannotSetNegativeAccount
+import com.myway.taglessfinal.bank.dsl.BankError.{
+  CannotAskNegativeTransfer,
+  CannotSetNegativeAccount,
+}
 import com.myway.taglessfinal.bank.interpreter.memory.MemoryBanking
 import com.myway.taglessfinal.bank.program.BankTransaction.decorateWithLogging
 import munit.CatsEffectSuite
@@ -31,9 +34,16 @@ class TestBankTransaction extends CatsEffectSuite with Matchers:
       accounts <- Ref.of[IO, Map[AccountId, Double]](Map(alice -> 100.0, bob -> 0.0))
       banking = new MemoryBanking[IO](accounts)
       e <- BankTransaction.transaction(banking)(alice, bob, -10).attempt
-    yield e shouldBe Left(CannotSetNegativeAccount(bob))
+    yield e shouldBe Left(CannotAskNegativeTransfer(alice, bob))
 
-  test("list all  accounts"):
+  test("transfers money between accounts, failure due to insufficient funds"):
+    for
+      accounts <- Ref.of[IO, Map[AccountId, Double]](Map(alice -> 100.0, bob -> 0.0))
+      banking = new MemoryBanking[IO](accounts)
+      e <- BankTransaction.transaction(banking)(alice, bob, 110).attempt
+    yield e shouldBe Left(CannotSetNegativeAccount(alice, -10))
+
+  test("list all accounts"):
     for
       accounts <- Ref.of[IO, Map[AccountId, Double]](Map(alice -> 100.0, bob -> 0.0))
       banking = new MemoryBanking[IO](accounts)
