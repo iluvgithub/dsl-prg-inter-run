@@ -16,7 +16,7 @@ trait GCounter[F[_, _], K, V] {
 
 object GCounter:
 
-  def apply[F[_, _], K, V](implicit counter: GCounter[F, K, V]) = counter
+  def apply[F[_, _], K, V](implicit counter: GCounter[F, K, V]): GCounter[F, K, V] = counter
 
   given mapGCounterInstance[K, V]: GCounter[Map, K, V] = new GCounter[Map, K, V]:
     def increment(map: Map[K, V])(key: K, value: V)(implicit m: CommutativeMonoid[V]): Map[K, V] =
