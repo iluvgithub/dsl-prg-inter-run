@@ -29,6 +29,18 @@ class TestBankTransaction extends CatsEffectSuite with Matchers:
       aliceAccount.amount shouldBe 90.0
       bobAccount.amount shouldBe 10.0
 
+  test("transfers money between accounts, success, twice"):
+    for
+      accounts <- Ref.of[IO, Map[AccountId, Double]](Map(alice -> 100.0, bob -> 0.0))
+      banking = new MemoryBanking[IO](accounts)
+      _            <- BankTransaction.transaction(banking)(alice, bob, 5)
+      _            <- BankTransaction.transaction(banking)(alice, bob, 5)
+      aliceAccount <- banking.readAccount(alice)
+      bobAccount   <- banking.readAccount(bob)
+    yield
+      aliceAccount.amount shouldBe 90.0
+      bobAccount.amount shouldBe 10.0
+
   test("transfers money between accounts, failure due to negative amount"):
     for
       accounts <- Ref.of[IO, Map[AccountId, Double]](Map(alice -> 100.0, bob -> 0.0))
