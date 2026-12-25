@@ -1,8 +1,7 @@
-package com.myway.taglessfinal.adamrosien.interpreter
+package com.myway.taglessfinal.adamrosien.job.interpreter
 
-import cats.effect.{ IO, Ref }
-import cats.effect.Outcome
-import com.myway.taglessfinal.adamrosien.dsl.JobFactory
+import cats.effect.{ IO, Outcome, Ref }
+import com.myway.taglessfinal.adamrosien.job.dsl.JobFactory
 import munit.CatsEffectSuite
 import org.scalatest.matchers.should.Matchers
 

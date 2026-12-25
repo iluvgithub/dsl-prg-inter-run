@@ -1,6 +1,6 @@
-package com.myway.taglessfinal.adamrosien.dsl
+package com.myway.taglessfinal.adamrosien.job.dsl
 
-import cats.effect.{ Deferred, Fiber, IO, Outcome }
+import cats.effect.{ Deferred, Fiber, Outcome }
 
 import java.util.UUID
 

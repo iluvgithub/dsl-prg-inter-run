@@ -1,7 +1,7 @@
-package com.myway.taglessfinal.adamrosien.interpreter
+package com.myway.taglessfinal.adamrosien.job.interpreter
 import cats.effect.kernel.Deferred
 import cats.effect.{ IO, OutcomeIO }
-import com.myway.taglessfinal.adamrosien.dsl.*
+import com.myway.taglessfinal.adamrosien.job.dsl.*
 
 import java.util.UUID
 
