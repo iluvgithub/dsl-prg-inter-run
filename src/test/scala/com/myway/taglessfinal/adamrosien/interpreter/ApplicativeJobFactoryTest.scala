@@ -1,6 +1,6 @@
 package com.myway.taglessfinal.adamrosien.interpreter
 
-import cats.effect.{IO, Ref}
+import cats.effect.{ IO, Ref }
 import cats.effect.Outcome
 import com.myway.taglessfinal.adamrosien.dsl.JobFactory
 import munit.CatsEffectSuite
@@ -8,7 +8,7 @@ import org.scalatest.matchers.should.Matchers
 
 class ApplicativeJobFactoryTest extends CatsEffectSuite with Matchers:
 
-  val factory: JobFactory[IO] =  ApplicativeJobFactory()
+  val factory: JobFactory[IO] = ApplicativeJobFactory()
 
   test("creates, starts, and awaits a job"):
     val expected = 42
