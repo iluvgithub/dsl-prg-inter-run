@@ -14,8 +14,8 @@ case class NextJobStarter[C[_], F[_]: Monad, M[_, _]](
   def startNextJob: F[Option[Running[F]]] =
     for
       optJob  <- stateRef.modify(_.dequeue)
-      running <- optJob.traverse(startJob)
-    yield running
+      optRunning <- optJob.traverse(startJob)
+    yield optRunning
 
   private def startJob(scheduled: Scheduled[F]): F[Running[F]] =
     for
