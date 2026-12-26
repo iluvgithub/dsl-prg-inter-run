@@ -22,3 +22,24 @@ trait JobFactory[F[_]]:
   def start(scheduled: Scheduled[F]): F[Running[F]]
 
   def await(running: Running[F]): F[Completed[F]]
+
+trait JobScheduler[F[_]]:
+  def schedule[A](task: F[A]): F[JobId]
+
+trait StateJob[C[_], F[_], M[_, _]]:
+  val maxRunningJobs: Int
+  val scheduledJobs: C[Scheduled[F]]
+  val runningJobs: M[JobId, Running[F]]
+  val completedJobs: C[Completed[F]]
+
+  def enqueue(job: Scheduled[F]): StateJob[C, F, M]
+  def dequeue: (StateJob[C, F, M], Option[Scheduled[F]])
+  def addRunning(job: Running[F]): StateJob[C, F, M]
+  def removeRunning(job: Running[F]): StateJob[C, F, M]
+  def complete(job: Completed[F]): StateJob[C, F, M]
+
+trait Reactor[F[_]]:
+  def whenAwake(
+    onStart: JobId => F[Unit],
+    onComplete: (JobId, Outcome[F, Throwable, Unit]) => F[Unit],
+  ): F[Unit]
