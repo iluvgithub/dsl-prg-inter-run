@@ -33,9 +33,9 @@ trait StateJob[C[_], F[_], M[_, _]]:
   def removeRunning(job: Running[F]): StateJob[C, F, M]
   def complete(job: Completed[F]): StateJob[C, F, M]
 
-  def scheduledJobs: C[Scheduled[F]]
-  def runningJobs: M[JobId, Running[F]]
-  def completedJobs: C[Completed[F]]
+  def scheduledHeadOption: Option[Scheduled[F]]
+  def countRunningJobs: Int
+  def completedHeadOption: Option[Completed[F]]
 
 trait Reactor[F[_]]:
   def whenAwake(
