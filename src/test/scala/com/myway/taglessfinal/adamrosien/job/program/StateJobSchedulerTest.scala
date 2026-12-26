@@ -1,14 +1,12 @@
 package com.myway.taglessfinal.adamrosien.job.program
 
 import cats.data.Chain
-
+import cats.effect.{ IO, Ref }
 import com.myway.taglessfinal.adamrosien.job.dsl.{ JobFactory, JobId, Scheduled, StateJob }
 import munit.CatsEffectSuite
 import org.mockito.ArgumentMatchers.any
 import org.mockito.MockitoSugar
 import org.scalatest.matchers.should.Matchers
-import cats.effect.{ IO, Ref }
-import cats.syntax.all.*
 
 import java.util.UUID
 
