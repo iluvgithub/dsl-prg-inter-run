@@ -2,16 +2,8 @@ package com.myway.taglessfinal.adamrosien.job.program
 
 import cats.Monad
 import cats.effect.{ Outcome, Ref }
-import com.myway.taglessfinal.adamrosien.job.dsl.{
-  Completed,
-  JobFactory,
-  JobId,
-  Running,
-  Scheduled,
-  StateJob,
-}
-
 import cats.syntax.all.*
+import com.myway.taglessfinal.adamrosien.job.dsl.*
 case class NextJobStarter[C[_], F[_]: Monad, M[_, _]](
   jobFactory: JobFactory[F],
   stateRef: Ref[F, StateJob[C, F, M]],
@@ -33,11 +25,16 @@ case class NextJobStarter[C[_], F[_]: Monad, M[_, _]](
       _          <- onStart(runningJob.id) // .attempt
     yield runningJob
 
-  private def registerOnComplete(job: Running[F]): F[Unit] =
-    jobFactory.await(job).flatMap(jobCompleted) //    .start
+  private def registerOnComplete(runningJob: Running[F]): F[Unit] =
+    for
+      completedJob <- jobFactory.await(runningJob)
+      _ <- stateRef.update(_.removeRunning(runningJob))
+      _         <- jobCompleted(completedJob) //    .start
+    yield ()
 
-  private def jobCompleted(job: Completed[F]): F[Unit] =
-    stateRef.update(_.complete(job)).flatTap(_ =>
-      onComplete(job.id, job.exitCase),
-      //  .attempt
-    )
+  private def jobCompleted(job: Completed[F]): F[Unit] = 
+    for
+      _ <- stateRef.update(_.complete(job))  
+      _ <- onComplete(job.id, job.exitCase)  //  .attempt
+    yield ()   
+  

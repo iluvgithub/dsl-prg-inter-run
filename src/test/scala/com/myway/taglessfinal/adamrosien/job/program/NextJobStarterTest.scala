@@ -1,14 +1,15 @@
 package com.myway.taglessfinal.adamrosien.job.program
 import cats.syntax.all.*
-
 import cats.data.Chain
-import cats.effect.{ IO, Outcome, Ref }
-import com.myway.taglessfinal.adamrosien.job.dsl.{ JobFactory, JobId, Scheduled, StateJob }
+import cats.effect.{IO, Outcome, Ref}
+import com.myway.taglessfinal.adamrosien.job.dsl.{JobFactory, JobId, Scheduled, StateJob}
 import com.myway.taglessfinal.adamrosien.job.interpreter.IoJobFactory
 import munit.CatsEffectSuite
 import org.mockito.ArgumentMatchers.any
-import org.mockito.{ ArgumentCaptor, MockitoSugar }
+import org.mockito.{ArgumentCaptor, MockitoSugar}
 import org.scalatest.matchers.should.Matchers
+
+import scala.concurrent.duration.DurationInt
 
 class NextJobStarterTest extends CatsEffectSuite with Matchers with MockitoSugar:
 
@@ -28,6 +29,8 @@ class NextJobStarterTest extends CatsEffectSuite with Matchers with MockitoSugar
       ref <- Ref[IO].of(stateJob)
       nextJobStarter = NextJobStarter(jobFactory, ref, onStart, onComplete)
       optRunning <- nextJobStarter.startNextJob
+      nbRunningJobs <- ref.get.map(_.runningJobs.size)
+      nbCompletedJobs <- ref.get.map(_.completedJobs.size)
     yield {
       optRunning.isDefined shouldBe true
       optRunning.get.id shouldBe schedJob.id
@@ -35,6 +38,8 @@ class NextJobStarterTest extends CatsEffectSuite with Matchers with MockitoSugar
       verify(onComplete).apply(jobIdCaptor.capture(), outcomeCaptor.capture())
       jobIdCaptor.getValue shouldBe schedJob.id
       outcomeCaptor.getValue.isSuccess shouldBe true
+      nbRunningJobs shouldBe 0
+      nbCompletedJobs shouldBe 1
     }
 
   test("empty queued job"):
