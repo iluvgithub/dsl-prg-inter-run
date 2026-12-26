@@ -5,9 +5,9 @@ import com.myway.taglessfinal.adamrosien.job.dsl.*
 
 case class ChainMapStateJob[F[_]](
   maxRunningJobs: Int,
-  scheduledJobs: Chain[Scheduled[F]],
-  runningJobs: Map[JobId, Running[F]],
-  completedJobs: Chain[Completed[F]],
+  override val scheduledJobs: Chain[Scheduled[F]],
+  override val runningJobs: Map[JobId, Running[F]],
+  override val completedJobs: Chain[Completed[F]],
 ) extends StateJob[Chain, F, Map]:
 
   override def enqueue(job: Scheduled[F]): StateJob[Chain, F, Map] =

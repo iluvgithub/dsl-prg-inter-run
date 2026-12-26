@@ -1,6 +1,6 @@
 package com.myway.taglessfinal.adamrosien.job.dsl
 
-import cats.effect.{ Deferred, Fiber, Outcome }
+import cats.effect.{ Deferred, Fiber, Outcome, Ref }
 
 import java.util.UUID
 
@@ -27,19 +27,21 @@ trait JobScheduler[F[_]]:
   def schedule[A](task: F[A]): F[JobId]
 
 trait StateJob[C[_], F[_], M[_, _]]:
-  val maxRunningJobs: Int
-  val scheduledJobs: C[Scheduled[F]]
-  val runningJobs: M[JobId, Running[F]]
-  val completedJobs: C[Completed[F]]
-
   def enqueue(job: Scheduled[F]): StateJob[C, F, M]
   def dequeue: (StateJob[C, F, M], Option[Scheduled[F]])
   def addRunning(job: Running[F]): StateJob[C, F, M]
   def removeRunning(job: Running[F]): StateJob[C, F, M]
   def complete(job: Completed[F]): StateJob[C, F, M]
 
+  def scheduledJobs: C[Scheduled[F]]
+  def runningJobs: M[JobId, Running[F]]
+  def completedJobs: C[Completed[F]]
+
 trait Reactor[F[_]]:
   def whenAwake(
     onStart: JobId => F[Unit],
     onComplete: (JobId, Outcome[F, Throwable, Unit]) => F[Unit],
   ): F[Unit]
+
+trait ReactorFactory[C[_], F[_], M[_, _]]:
+  def makeReactor(jobFactory: JobFactory[F], stateRef: Ref[F, StateJob[C, F, M]]): Reactor[F]
