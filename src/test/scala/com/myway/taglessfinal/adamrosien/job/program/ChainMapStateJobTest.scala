@@ -14,10 +14,10 @@ class ChainMapStateJobTest extends CatsEffectSuite with Matchers with MockitoSug
   test("enqueue / dequeue "):
     val job: Scheduled[Id] = mock[Scheduled[Id]]
     val newState           = state.enqueue(job)
-    newState.scheduledJobs.headOption shouldBe Some(job)
+    newState.scheduledHeadOption shouldBe Some(job)
 
     val (newState2, opt) = newState.dequeue
-    newState2.scheduledJobs.headOption shouldBe None
+    newState2.scheduledHeadOption shouldBe None
     opt shouldBe Some(job)
 
   test("running / won't dequeue, then complete then dequeue "):
@@ -35,4 +35,4 @@ class ChainMapStateJobTest extends CatsEffectSuite with Matchers with MockitoSug
   test("complete "):
     val job: Completed[Id]                 = mock[Completed[Id]]
     val newState: StateJob[Chain, Id, Map] = state.complete(job)
-    newState.completedJobs.headOption shouldBe Some(job)
+    newState.completedHeadOption shouldBe Some(job)
