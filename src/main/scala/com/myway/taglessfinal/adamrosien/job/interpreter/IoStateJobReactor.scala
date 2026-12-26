@@ -12,9 +12,10 @@ object IoStateJobReactor:
   ): Reactor[IO] = new Reactor[IO]:
     override def whenAwake(
       onStart: JobId => IO[Unit],
-      onComplete: (JobId, Outcome[IO, Throwable, Unit]) => IO[Unit]
+      onComplete: (JobId, Outcome[IO, Throwable, Unit]) => IO[Unit],
     ): IO[Unit] =
-      whenAwake(NextJobStarter[C, IO, M](jobFactory, stateRef, onStart, onComplete))
+      doWhenAwake(NextJobStarter[C, IO, M](jobFactory, stateRef, onStart, onComplete)).void
 
-    def whenAwake(nextJobStarter: NextJobStarter[C, IO, M]): IO[Unit] =
-      nextJobStarter.startNextJob.iterateUntil(_.isEmpty).void
+  def doWhenAwake[C[_], M[_, _]](nextJobStarter: NextJobStarter[C, IO, M])
+    : IO[Option[Running[IO]]] =
+    nextJobStarter.startNextJob.iterateUntil(_.isEmpty)
