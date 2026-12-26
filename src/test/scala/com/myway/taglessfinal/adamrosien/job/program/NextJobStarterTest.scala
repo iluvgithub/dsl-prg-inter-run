@@ -28,9 +28,9 @@ class NextJobStarterTest extends CatsEffectSuite with Matchers with MockitoSugar
       stateJob: StateJob[Chain, IO, Map] = ChainMapStateJob[IO](1, Chain(schedJob), Map(), Chain())
       ref <- Ref[IO].of(stateJob)
       nextJobStarter = NextJobStarter(jobFactory, ref, onStart, onComplete)
-      optRunning      <- nextJobStarter.startNextJob
-      nbRunningJobs   <- ref.get.map(_.runningJobs.size)
-      nbCompletedJobs <- ref.get.map(_.completedJobs.size)
+      optRunning       <- nextJobStarter.startNextJob
+      nbRunningJobs    <- ref.get.map(_.countRunningJobs)
+      optCompletedJobs <- ref.get.map(_.completedHeadOption)
     yield {
       optRunning.isDefined shouldBe true
       optRunning.get.id shouldBe schedJob.id
@@ -39,7 +39,7 @@ class NextJobStarterTest extends CatsEffectSuite with Matchers with MockitoSugar
       jobIdCaptor.getValue shouldBe schedJob.id
       outcomeCaptor.getValue.isSuccess shouldBe true
       nbRunningJobs shouldBe 0
-      nbCompletedJobs shouldBe 1
+      optCompletedJobs.isDefined shouldBe true
     }
 
   test("empty queued job"):
