@@ -28,13 +28,12 @@ case class NextJobStarter[C[_], F[_]: Monad, M[_, _]](
   private def registerOnComplete(runningJob: Running[F]): F[Unit] =
     for
       completedJob <- jobFactory.await(runningJob)
-      _ <- stateRef.update(_.removeRunning(runningJob))
-      _         <- jobCompleted(completedJob) //    .start
+      _            <- stateRef.update(_.removeRunning(runningJob))
+      _            <- jobCompleted(completedJob) //    .start
     yield ()
 
-  private def jobCompleted(job: Completed[F]): F[Unit] = 
+  private def jobCompleted(job: Completed[F]): F[Unit] =
     for
-      _ <- stateRef.update(_.complete(job))  
-      _ <- onComplete(job.id, job.exitCase)  //  .attempt
-    yield ()   
-  
+      _ <- stateRef.update(_.complete(job))
+      _ <- onComplete(job.id, job.exitCase) //  .attempt
+    yield ()
