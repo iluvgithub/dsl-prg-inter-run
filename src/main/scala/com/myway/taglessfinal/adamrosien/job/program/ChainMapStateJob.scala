@@ -14,11 +14,13 @@ case class ChainMapStateJob[F[_]](
     this.copy(scheduledJobs = scheduledJobs :+ job)
 
   override def dequeue: (StateJob[Chain, F, Map], Option[Scheduled[F]]) =
-    if (runningJobs.size >= maxRunningJobs) this -> None
-    else scheduledJobs.uncons match {
-      case Some((head, tail)) => copy(scheduledJobs = tail) -> Some(head)
-      case None               => this                       -> None
-    }
+    if (runningJobs.size >= maxRunningJobs)
+      this -> None
+    else
+      scheduledJobs.uncons match {
+        case Some((head, tail)) => copy(scheduledJobs = tail) -> Some(head)
+        case None               => this                       -> None
+      }
 
   override def addRunning(job: Running[F]): StateJob[Chain, F, Map] = {
     // check is an already running job exists
