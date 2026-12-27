@@ -9,6 +9,7 @@ case class NextJobStarter[C[_], F[_]: Monad, M[_, _]](
   stateRef: Ref[F, StateJob[C, F, M]],
   onStart: JobId => F[Unit],
   onComplete: (JobId, Outcome[F, Throwable, Unit]) => F[Unit],
+  starter:F[Unit]=>F[Unit]
 ):
 
   def startNextJob: F[Option[Running[F]]] =
@@ -21,7 +22,7 @@ case class NextJobStarter[C[_], F[_]: Monad, M[_, _]](
     for
       runningJob <- jobFactory.start(scheduled)
       _          <- stateRef.update(_.addRunning(runningJob))
-      _          <- registerOnComplete(runningJob)
+      _          <- starter(registerOnComplete(runningJob))
       _          <- onStart(runningJob.id) // .attempt
     yield runningJob
 

@@ -1,5 +1,4 @@
 package com.myway.taglessfinal.adamrosien.job.program
-import cats.syntax.all.*
 import cats.data.Chain
 import cats.effect.{ IO, Outcome, Ref }
 import com.myway.taglessfinal.adamrosien.job.dsl.{ JobFactory, JobId, Scheduled, StateJob }
@@ -8,8 +7,6 @@ import munit.CatsEffectSuite
 import org.mockito.ArgumentMatchers.any
 import org.mockito.{ ArgumentCaptor, MockitoSugar }
 import org.scalatest.matchers.should.Matchers
-
-import scala.concurrent.duration.DurationInt
 
 class NextJobStarterTest extends CatsEffectSuite with Matchers with MockitoSugar:
 
@@ -27,7 +24,7 @@ class NextJobStarterTest extends CatsEffectSuite with Matchers with MockitoSugar
       schedJob <- jobFactory.create(IO(42))
       stateJob: StateJob[Chain, IO, Map] = ChainMapStateJob[IO](1, Chain(schedJob), Map(), Chain())
       ref <- Ref[IO].of(stateJob)
-      nextJobStarter = NextJobStarter(jobFactory, ref, onStart, onComplete)
+      nextJobStarter = NextJobStarter(jobFactory, ref, onStart, onComplete, identity)
       optRunning       <- nextJobStarter.startNextJob
       nbRunningJobs    <- ref.get.map(_.countRunningJobs)
       optCompletedJobs <- ref.get.map(_.completedHeadOption)
@@ -50,6 +47,6 @@ class NextJobStarterTest extends CatsEffectSuite with Matchers with MockitoSugar
     }
     for
       ref <- Ref[IO].of(stateJob)
-      nextJobStarter = NextJobStarter(jobFactory, ref, onStart, onComplete)
+      nextJobStarter = NextJobStarter(jobFactory, ref, onStart, onComplete, identity)
       running <- nextJobStarter.startNextJob
     yield running shouldBe None
