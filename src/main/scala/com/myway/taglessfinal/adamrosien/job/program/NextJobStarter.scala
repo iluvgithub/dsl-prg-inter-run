@@ -13,7 +13,7 @@ case class NextJobStarter[C[_], F[_]: Monad, M[_, _]](
 
   def startNextJob: F[Option[Running[F]]] =
     for
-      optJob  <- stateRef.modify(_.dequeue)
+      optJob     <- stateRef.modify(_.dequeue)
       optRunning <- optJob.traverse(startJob)
     yield optRunning
 
